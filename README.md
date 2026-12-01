@@ -5,7 +5,7 @@
 A generative psytrance firmware for the M-VAVE FM-1, from dark psy to hi-tech. It plays by itself; you steer it.
 
 A kick, a rolling FM bass, percussion, a repeating line, one-shot sounds and a held atmosphere play on a grid of
-sixteenths, in twelve worlds: eight dark psy and four progressive, with chord-progression pads, hooks and a sidechain.
+sixteenths, in twelve worlds: eight dark psy and four progressive, with chord stabs and pads, pluck hooks and a sidechain.
 You steer with four macro knobs and a mix with mutes; the keys throw one-shot sounds into the
 music, or play sixteen effects over it; the PATTERN page locks and edits the bass, the hook and the percussion on the
 machine; AUTO PLAY plays a whole set by itself. The manual:
@@ -53,12 +53,12 @@ The twelve worlds, picked with PRESETS:
 - GLASS INSECTS (176): bright hi-tech, clean sixteenths, a bright metallic line, staircases flying left and right.
 - CHROME SWARM (186): fast and fine, the densest world, almost no atmosphere in the groove, breaks of only four bars.
 
-The progressive four, slower and smoother: a rolling bass, a chord-progression pad, a sidechain, a hook.
+The progressive four, slower and smoother: a rolling bass, a chord stab or pad, a sidechain, a pluck hook.
 
-- SEA OF NIGHT (140, G): melodic, a big pad and a repeating hook, a long intro and a long break.
-- DEEP CURRENT (138, F): deep and minimal, the sub forward, few events, long layers.
-- GLASS HORIZON (142, A): bright and euphoric, the hook higher, a ride, a shorter build.
-- SLOW ORBIT (136, E): dark progressive, a longer bass, the pad deep, a slow orbit.
+- SEA OF NIGHT (140, G): melodic, chord stabs and a pluck hook, a long intro and a long break.
+- DEEP CURRENT (138, F): deep and minimal, the sub forward, few events, a deep pad and a pluck line.
+- GLASS HORIZON (142, A): bright and euphoric, chord stabs, the hook higher, a ride, a shorter build.
+- SLOW ORBIT (136, E): dark progressive, a longer bass, a deep pad, a pluck line, a slow orbit.
 
 ## Pattern editing
 

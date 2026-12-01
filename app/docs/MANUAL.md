@@ -437,6 +437,7 @@ ALGORITHM picks the type.
 | REED | Buzzes steadily, with a bite that does not fall. |
 | BEND | Drops into each note from a fifth or so above, rubbery. |
 | CRUSH | Breaks the sound into coarse steps, a broken machine. |
+| PLUCK | Short and bright, a small fall into each note: a progressive pluck, made for repeats. |
 
 Hold LFO on this page and the phrase is drawn anew from the next bar. The message is `NEW PHRASE`.
 
@@ -476,7 +477,8 @@ ALGORITHM picks the type.
 | DRONE | Deeper and darker, a slow beating hum. |
 | GRAIN | Breaks the chord into grains with more air, a forest's crackle. |
 | PULSE | Cuts the chord in time with the music, in a pattern of sixteenths, a pad that breathes with the groove. |
-| PAD | A wide, slow, even chord: a progressive pad. |
+| PAD | A wide, slow, even chord, with little sway: a progressive pad. |
+| STAB | The chord struck on the offbeat eighths, short and bright, then left to ring and echo: a progressive stab. |
 
 ### 5.13 MIX
 
@@ -736,10 +738,10 @@ eight dark psy and hi-tech, then four progressive.
 | COPPER NERVE | 168 | F | 8 bars | Tight: a short metallic repeat, the staircases begin, a ride on the eighths, and a bar of triplets fairly often. |
 | GLASS INSECTS | 176 | F# | 8 bars | Bright hi-tech: clean sixteenths, a bright metallic line, staircases flying left and right, a ride. Short breaks. |
 | CHROME SWARM | 186 | G | 4 bars | Fast and fine: the detail in the line's fragments and in the events, the densest world, changing all the time, a ride, and almost no atmosphere in the groove. |
-| SEA OF NIGHT | 140 | G | 32 bars | Progressive: a soft rolling bass, a chord-progression pad, a repeating hook, a long intro and a long break. |
-| DEEP CURRENT | 138 | F | 48 bars | Deep progressive: the sub forward, few events, long layers, the pad high in the mix. |
-| GLASS HORIZON | 142 | A | 24 bars | Bright progressive: the hook higher, a ride, a wider pad, shorter layers. |
-| SLOW ORBIT | 136 | E | 64 bars | Dark progressive: a longer bass, the pad deep, a slow orbit. |
+| SEA OF NIGHT | 140 | G | 32 bars | Progressive: a soft rolling bass, chord stabs, a pluck hook, a long intro and a long break. |
+| DEEP CURRENT | 138 | F | 48 bars | Deep progressive: the sub forward, few events, long layers, a deep PAD and a pluck line. |
+| GLASS HORIZON | 142 | A | 24 bars | Bright progressive: chord stabs, the pluck hook higher, a ride, shorter layers. |
+| SLOW ORBIT | 136 | E | 64 bars | Dark progressive: a longer bass, a deep PAD, a pluck line, a slow orbit. |
 
 ---
 

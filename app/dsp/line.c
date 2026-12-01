@@ -28,6 +28,7 @@
 #define LN_GAIN_REED 0.87f
 #define LN_GAIN_BEND 1.0f
 #define LN_GAIN_CRUSH 0.8f
+#define LN_GAIN_PLUCK 1.15f
 static struct {
     int8_t note[LN_STEPS];             /* semitones over the register, as drawn (ln_note: as heard) */
     uint16_t r_on[LN_STEPS];           /* 0..999: on while under Density's share (ln_on) */
@@ -243,6 +244,16 @@ static void ln_step(const world_t *w, uint32_t t, uint32_t bar, uint32_t rb, uin
             ln.idx *= 1.2f;
             ln.wah = 0.0f;
             ln.gain = LN_GAIN_CRUSH;
+            break;
+        case 6:                        /* PLUCK: short, bright, a small fall into the note */
+            ln.ratio = 2.0f;
+            ln.idx *= 1.15f;
+            ln.idx_floor *= 0.2f;
+            ln.idx_k = fm_expf(-1000.0f / (fm_maxf(ms * 0.5f, 40.0f) * PS_SR));
+            ln.wah = 0.0f;
+            ln.gain = LN_GAIN_PLUCK;
+            ln.bend = 0.2f;
+            ln.gate *= 0.55f;
             break;
         }
         ln.pan_to = (i % 2u) ? 0.15f : -0.15f;
