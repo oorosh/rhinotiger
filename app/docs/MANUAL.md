@@ -477,7 +477,7 @@ ALGORITHM picks the type.
 | DRONE | Deeper and darker, a slow beating hum. |
 | GRAIN | Breaks the chord into grains with more air, a forest's crackle. |
 | PULSE | Cuts the chord in time with the music, in a pattern of sixteenths, a pad that breathes with the groove. |
-| PAD | A wide, slow, even chord, with little sway: a progressive pad. |
+| PAD | A wide, even, static chord (the chord changes, the voice does not sway): a deep progressive pad. |
 | STAB | The chord struck on the offbeat eighths, short and bright, then left to ring and echo: a progressive stab. |
 
 ### 5.13 MIX
@@ -741,7 +741,7 @@ eight dark psy and hi-tech, then four progressive.
 | SEA OF NIGHT | 140 | G | 32 bars | Progressive: a soft rolling bass, chord stabs, a pluck hook, a long intro and a long break. |
 | DEEP CURRENT | 138 | F | 48 bars | Deep progressive: the sub forward, few events, long layers, a deep PAD and a pluck line. |
 | GLASS HORIZON | 142 | A | 24 bars | Bright progressive: chord stabs, the pluck hook higher, a ride, shorter layers. |
-| SLOW ORBIT | 136 | E | 64 bars | Dark progressive: a longer bass, a deep PAD, a pluck line, a slow orbit. |
+| SLOW ORBIT | 136 | E | 64 bars | Dark progressive: a longer bass, dark chord stabs, a pluck line, a slow orbit. |
 
 ---
 

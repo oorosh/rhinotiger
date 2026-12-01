@@ -91,6 +91,7 @@ typedef struct {
     uint8_t lay_hat, lay_clap, lay_ride, lay_line;   /* bars before each comes in (0: 8, 16, 24, 16) */
     uint8_t kick_ty, bass_ty;          /* the types a world takes as it comes (0: the first) */
     uint8_t line_ty, perc_ty, atmos_ty;   /* its line, percussion and atmosphere too (0: the first) */
+    uint8_t pad_wash;                  /* the atmos's send into the echo, of the knob's (0: the knob's) */
 } world_t;
 
 /* the twelve worlds, slow and wet to fast and fine: eight dark, four progressive (notes/psytrance.md 6) */
@@ -169,7 +170,7 @@ static const world_t W[PS_NWORLD] = {
      .line = 0.85f, .line_dens = 0.35f, .line_oct = 24, .line_range = 12, .line_chrom = 10, .line_slide = 5,
      .line_ratio = 1.0f, .line_index = 2.2f, .line_ms = 120, .line_gate = 0.7f, .line_wah = 0.2f,
      .prog = 1, .pad_prog = 1, .duck = 55, .hook = 1, .lay_hat = 8, .lay_clap = 16, .lay_ride = 0, .lay_line = 16,
-     .kick_ty = 5, .bass_ty = 6, .line_ty = 6, .perc_ty = 5, .atmos_ty = 6},
+     .kick_ty = 5, .bass_ty = 6, .line_ty = 6, .perc_ty = 5, .atmos_ty = 6, .pad_wash = 80},
     /* deep and minimal: the sub, few events, long layers, the pad high in the mix */
     {.name = "DEEP CURRENT", .bpm = 138, .root = 29, .bk = {20, 25, 15, 15, 10, 10, 5, 5, 5, 5, 5, 5},
      .turn = 20, .tk = {50, 25, 15, 10, 0}, .skip = 6,
@@ -178,8 +179,8 @@ static const world_t W[PS_NWORLD] = {
      .ev_density = 1, .ev_low = 25, .ev_mid = 45, .ev_runs = 5, .atmos = 0.8f, .brk = 48,
      .line = 0.5f, .line_dens = 0.3f, .line_oct = 24, .line_range = 10, .line_chrom = 10, .line_slide = 10,
      .line_ratio = 1.0f, .line_index = 2.0f, .line_ms = 160, .line_gate = 0.8f, .line_wah = 0.15f,
-     .prog = 1, .pad_prog = 2, .duck = 60, .hook = 0, .lay_hat = 8, .lay_clap = 16, .lay_ride = 0, .lay_line = 16,
-     .kick_ty = 5, .bass_ty = 6, .line_ty = 6, .perc_ty = 5, .atmos_ty = 5},
+     .prog = 1, .pad_prog = 2, .duck = 15, .hook = 0, .lay_hat = 8, .lay_clap = 16, .lay_ride = 0, .lay_line = 16,
+     .kick_ty = 5, .bass_ty = 6, .line_ty = 6, .perc_ty = 5, .atmos_ty = 5, .pad_wash = 35},
     /* bright and euphoric: the hook higher, a ride, shorter layers */
     {.name = "GLASS HORIZON", .bpm = 142, .root = 33, .bk = {15, 20, 15, 25, 10, 10, 5, 5, 5, 10, 10, 10},
      .turn = 30, .tk = {30, 20, 25, 25, 0}, .skip = 4,
@@ -189,7 +190,7 @@ static const world_t W[PS_NWORLD] = {
      .line = 0.8f, .line_dens = 0.45f, .line_oct = 36, .line_range = 14, .line_chrom = 15, .line_slide = 10,
      .line_ratio = 1.5f, .line_index = 2.4f, .line_ms = 90, .line_gate = 0.6f, .line_wah = 0.25f,
      .prog = 1, .pad_prog = 3, .duck = 45, .hook = 1, .lay_hat = 8, .lay_clap = 16, .lay_ride = 24, .lay_line = 16,
-     .kick_ty = 5, .bass_ty = 6, .line_ty = 6, .perc_ty = 5, .atmos_ty = 6},
+     .kick_ty = 5, .bass_ty = 6, .line_ty = 6, .perc_ty = 5, .atmos_ty = 6, .pad_wash = 80},
     /* dark progressive: a longer bass, the pad deep, a slow orbit */
     {.name = "SLOW ORBIT", .bpm = 136, .root = 28, .bk = {25, 20, 20, 15, 10, 10, 5, 5, 5, 10, 10, 10},
      .turn = 30, .tk = {40, 30, 15, 15, 0}, .skip = 5,
@@ -198,8 +199,8 @@ static const world_t W[PS_NWORLD] = {
      .ev_density = 3, .ev_low = 40, .ev_mid = 40, .ev_runs = 5, .atmos = 0.85f, .brk = 64,
      .line = 0.7f, .line_dens = 0.3f, .line_oct = 12, .line_range = 10, .line_chrom = 25, .line_slide = 20,
      .line_ratio = 1.0f, .line_index = 2.0f, .line_ms = 200, .line_gate = 1.0f, .line_wah = 0.1f,
-     .prog = 1, .pad_prog = 1, .duck = 50, .hook = 1, .lay_hat = 16, .lay_clap = 24, .lay_ride = 0, .lay_line = 24,
-     .kick_ty = 5, .bass_ty = 6, .line_ty = 6, .perc_ty = 5, .atmos_ty = 5},
+     .prog = 1, .pad_prog = 1, .duck = 30, .hook = 1, .lay_hat = 16, .lay_clap = 24, .lay_ride = 0, .lay_line = 24,
+     .kick_ty = 5, .bass_ty = 6, .line_ty = 6, .perc_ty = 5, .atmos_ty = 6, .pad_wash = 35},
 };
 
 const char *ps_world_name(int w) { return W[(unsigned)w % PS_NWORLD].name; }
@@ -691,8 +692,8 @@ static const float ATMOS_TYPE[PS_NTYPE][AM_N] = {
     {1.0f, 1.8f, 0.006f, 0.5f, 0.5f, 0.0f, 0.0f, 0.9f},
     {2.0f, 1.2f, 0.0016f, 1.2f, 1.6f, 1.0f, 0.0f, 0.8f},
     {2.0f, 1.3f, 0.003f, 1.5f, 0.4f, 0.0f, 1.0f, 0.4f},
-    {1.0f, 1.4f, 0.004f, 1.3f, 0.3f, 0.0f, 0.0f, 0.25f},   /* PAD: wide, calm, little sway */
-    {1.5f, 1.8f, 0.005f, 1.2f, 0.2f, 0.0f, 0.0f, 0.0f},    /* STAB: brighter, no sway; gated in atmos() */
+    {2.0f, 1.5f, 0.0001f, 1.1f, 0.1f, 0.0f, 0.0f, 0.0f},   /* PAD: harmonic, static; the chord changes, not a wave */
+    {2.0f, 1.8f, 0.002f, 1.2f, 0.1f, 0.0f, 0.0f, 0.0f},    /* STAB: brighter, no sway; gated in atmos() */
 };
 
 /* the percussion's types (ALGORITHM on the PERC page): the hats' source (moving to it) and each one's decay (taken as
@@ -2191,7 +2192,8 @@ static float atmos(const world_t *w, float dt, float n, float *l, float *r)
         stab = s.a_stab;
         *l += al * s.a_lvl * stab;
         *r += ar * s.a_lvl * stab;
-        return (al + ar) * s.a_lvl * stab * (float)par[P_ATMOS_WASH] / 100.0f;
+        return (al + ar) * s.a_lvl * stab * (float)par[P_ATMOS_WASH] / 100.0f *
+               (float)(w->pad_wash ? w->pad_wash : 100u) / 100.0f;   /* (the world's echo: less on a PAD) */
     }
 }
 
@@ -2223,7 +2225,8 @@ static void coefs(const world_t *w)    /* as a block begins: what changes slowly
     cf.z_f = 2.0f * fm_sinf(3.14159265f * 300.0f *   /* 300 Hz to 6.8 kHz (SINK: down) */
                             fm_exp2f(4.5f * (s.bk == PS_BUILD_SINK && s.sec == SEC_BUILD ? 1.0f - bp : bp)) / PS_SR);
     cf.lp_f = 2.0f * fm_sinf(3.14159265f * 6000.0f * fm_exp2f(-4.3f * bp) / PS_SR);   /* SINK: 6 kHz down to ~300 Hz */
-    cf.air_f = 2.0f * fm_sinf(3.14159265f * (1200.0f + 900.0f * fm_sin_turns(s.a_lfo) + 1500.0f * colour) / PS_SR);
+    cf.air_f = 2.0f * fm_sinf(3.14159265f * (1200.0f + 900.0f * fm_sin_turns(s.a_lfo) * s.a_m[AM_WOB] +
+                                               1500.0f * colour) / PS_SR);   /* (the type's sway; PAD and STAB: still) */
     if (w->pad_prog) {                 /* the progressive pad walks a progression (two bars a chord) */
         const int8_t *ch = pad_chord(w, s.tick / TPBAR);
         for (i = 0; i < 3; i++)

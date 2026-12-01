@@ -13,7 +13,8 @@ groove-box feature · first milestone is one progressive world end to end.
   keys the lanes (BASS, HAT, OPEN, CLAP, RIDE, LINE), OCT the bar, K1/K2 the note and accent, K3 the bar, K4 the
   seed, ALGORITHM the lock, REC held the clear. Editing is live; SAVE keeps the patterns with the settings.
 - v2: a world chooses its line, percussion and atmosphere types too; the progressive worlds use PLUCK, SHAKE and
-  a gated STAB chord (or PAD with little sway), so they no longer inherit ACID/HISS/MIST from the dark worlds.
+  a gated STAB chord (or PAD with no sway and no detune beating), so they no longer inherit ACID/HISS/MIST from the
+  dark worlds. SEA/GLASS/SLOW use STAB; DEEP keeps the static PAD.
 - `app/tests/pattern.txt`, `progressive.txt`, `progressive-pack.txt`; the full host suite passes.
 - Docs: both manuals, README, `firmware.json`, `fmhub.json` and `fm1.toml`.
 - Deliberate: AUTO PLAY still draws its sets from the first eight worlds (the progressive four are played by hand;

@@ -58,7 +58,7 @@ The progressive four, slower and smoother: a rolling bass, a chord stab or pad, 
 - SEA OF NIGHT (140, G): melodic, chord stabs and a pluck hook, a long intro and a long break.
 - DEEP CURRENT (138, F): deep and minimal, the sub forward, few events, a deep pad and a pluck line.
 - GLASS HORIZON (142, A): bright and euphoric, chord stabs, the hook higher, a ride, a shorter build.
-- SLOW ORBIT (136, E): dark progressive, a longer bass, a deep pad, a pluck line, a slow orbit.
+- SLOW ORBIT (136, E): dark progressive, a longer bass, dark chord stabs, a pluck line, a slow orbit.
 
 ## Pattern editing
 
