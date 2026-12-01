@@ -2,10 +2,11 @@
 
 [日本語](MANUAL.ja.md)
 
-RhinoTiger is a generative psytrance firmware for the M-VAVE FM-1, from dark psy to hi-tech. It plays by itself. You
-steer it: four macro knobs, a mix with mutes, and a keyboard that throws one-shot sounds into the music. A kick, a
-rolling FM bass, percussion, a repeating line, one-shot sounds and a held atmosphere play on a grid of sixteenths.
-Eight worlds, slow and wet to fast and fine, decide how it all behaves.
+RhinoTiger is a generative psytrance firmware for the M-VAVE FM-1, from dark psy to progressive and hi-tech. It plays
+by itself. You steer it: four macro knobs, a mix with mutes, and a keyboard that throws one-shot sounds into the music.
+A kick, a rolling FM bass, percussion, a repeating line, one-shot sounds and a held atmosphere play on a grid of
+sixteenths. Twelve worlds, slow and wet to fast and fine, decide how it all behaves. On the PATTERN page you can lock
+a lane and write the bass, the hook or the percussion yourself.
 
 ![The main page while it plays: COLD SIGNAL and 152 in the header, five rows of coloured steps (KICK, BASS, PERC, EVENTS, LINE) and a row of eight bars for the phrase, and the four knobs Energy, Detail, Dark and Drift at 50](img/screen-playing.png "RhinoTiger, playing")
 
@@ -74,15 +75,16 @@ PLAY rests it. Press it again and it begins anew, sparse as before.
 5. **The phrase.** Eight small bars, one for each bar of the phrase; the one playing is lit. In a break or a build it counts that section's bars instead (see 8. Sections), and when a section is cued, `BREAK >`, `BUILD >` or `DROP >` waits there until the next bar.
 6. **The sound thrown.** The name of the one-shot sound you threw from the keys (see 6. The keys).
 7. **The left of the rule.** The name of what ALGORITHM has picked (see 4. Controls). Also what needs saying: `REC: NEXT BAR` while REC waits and `REC: BAR 1/4` while it takes (see 6. The keys), the minutes gone while AUTO PLAY is on (see 5.5), and `SAVE: KEEP IT` on GLOBAL when something is not saved.
-8. **The page.** The name of the page you are on, and a row of 15 small bars, one for each page, with the shown one lit.
+8. **The page.** The name of the page you are on, and a row of 16 small bars, one for each page, with the shown one lit.
 9. **The knobs.** The name, the value and a thin bar for each of K1 to K4. A knob you have just turned lights up.
 
-Two pages have a picture of their own instead of the lanes. On MIX it is the mixer, six strips (see 5.13). On ECHO it is the grid of sixteen effects and the six parts (see 7. The performance).
+Three pages have a picture of their own instead of the lanes. On MIX it is the mixer, six strips (see 5.13). On PATTERN
+it is the step editor (see 5.14). On ECHO it is the grid of sixteen effects and the six parts (see 7. The performance).
 
 The colours move with the music. The hues sway slowly together, sink in a break, spin faster and faster through a
-build and jump at the drop. THEME, on the global page, chooses the palette (see 5.15).
+build and jump at the drop. THEME, on the global page, chooses the palette (see 5.16).
 
-Every button glows dim, and the button of the page you are on glows bright. The others light up when they have something to say. LIGHTS, on the global page, sets how bright the glow is (see 5.15).
+Every button glows dim, and the button of the page you are on glows bright. The others light up when they have something to say. LIGHTS, on the global page, sets how bright the glow is (see 5.16).
 
 | Button | When it lights |
 | --- | --- |
@@ -101,7 +103,7 @@ Every button glows dim, and the button of the page you are on glows bright. The 
 
 ### Opening a page
 
-**Turn SELECT (2) and it goes through the 15 pages in order, from MAIN to GLOBAL.** Every page can be reached this way. It stops at the ends.
+**Turn SELECT (2) and it goes through the 16 pages in order, from MAIN to GLOBAL.** Every page can be reached this way. It stops at the ends.
 
 **The coloured buttons (8) are shortcuts to the pages.** Press one to jump to its page. Press it again to step through that button's pages.
 
@@ -112,7 +114,7 @@ Every button glows dim, and the button of the page you are on glows bright. The 
 | SEL | KICK, BASS |
 | ENV | PERC, EVENTS |
 | LFO | LINE, LINE SEQ, ATMOS |
-| EDIT | MIX |
+| EDIT | MIX, PATTERN |
 | FX | ECHO |
 | GLO | GLOBAL |
 
@@ -123,16 +125,16 @@ Only LFO does one more thing. On LINE and LINE SEQ, hold it for half a second an
 | Number | Control | What it does |
 | --- | --- | --- |
 | 1 | MASTER | The volume. |
-| 3 | PRESETS | Picks the world (see 9. Worlds). Eight worlds, and it goes round at the ends. The new one begins from the next bar. |
+| 3 | PRESETS | Picks the world (see 9. Worlds). Twelve worlds, and it goes round at the ends. The new one begins from the next bar. |
 | 4 | ALGORITHM | Picks a type, for the page you are on (see below). |
-| 5 | OCT− · OCT+ | Move the octave of the keys' sounds, one octave at a time, from one down to two up (see 6. The keys). |
+| 5 | OCT− · OCT+ | Move the octave of the keys' sounds, one octave at a time, from one down to two up (see 6. The keys). On PATTERN they choose the bar. |
 | 7 | K1 to K4 | The four knobs of the page that is shown. Knobs with a wide range (0 to 100, and FEEDBACK) move one at a step when turned slowly, two at a step when turned faster, and four when faster still. |
 | 9 | SAVE | Calls a break (see 8. Sections). On GLOBAL only, it is the save button: tap to keep everything, hold for 1.5 seconds for the defaults (see 10. Saving). |
 | 10 | ARP | Calls a build, then the drop (see 8. Sections). |
 | 11 | PLAY | Plays, or rests. After a rest it begins again from the top. |
-| 12 | REC | Tap it and, from the next bar, what the keys throw is taken into a loop of up to four bars. Tap while it takes to end it there. Hold it and the loop is gone (see 6. The keys). |
-| 13 | Black keys | While held, the white keys throw on their rhythm (see 6. The keys). On the ECHO page they work the parts instead (see 7. The performance). |
-| 14 | White keys | Throw one-shot sounds into the music (see 6. The keys). On the ECHO page they are the effects instead (see 7. The performance). |
+| 12 | REC | Tap it and, from the next bar, what the keys throw is taken into a loop of up to four bars. Tap while it takes to end it there. Hold it and the loop is gone (see 6. The keys). On PATTERN, hold it to clear the lane. |
+| 13 | Black keys | While held, the white keys throw on their rhythm (see 6. The keys). On the ECHO page they work the parts instead (see 7. The performance). On PATTERN they choose the lane. |
+| 14 | White keys | Throw one-shot sounds into the music (see 6. The keys). On the ECHO page they are the effects instead (see 7. The performance). On PATTERN they are the bar's sixteen steps. |
 
 ALGORITHM does something different on each page. The name of the choice shows at the left of the rule. The types and shapes are listed on the pages they belong to.
 They are not saved (see 10. Saving).
@@ -141,8 +143,9 @@ They are not saved (see 10. Saving).
 | --- | --- |
 | MAIN | Turns the kit. Turn it forward and one or a few of the sounding parts take another type from the next bar; the more you turn within a bar, the more parts change, up to three. Turn it back for the kit before, up to eight steps. |
 | GROOVE | The shape of the bass. |
-| KICK, BASS, PERC, EVENTS, LINE, LINE SEQ, ATMOS | The type of that part, one of five or six. The new type begins from the part's next note. |
+| KICK, BASS, PERC, EVENTS, LINE, LINE SEQ, ATMOS | The type of that part, one of five to seven. The new type begins from the part's next note. A world brings its own kick and bass type; ALGORITHM changes it for that world. |
 | MIX | The type of the track TRACK has chosen. |
+| PATTERN | Locks the lane (it plays your pattern), or frees it (the world generates it again). |
 | ECHO | The kind of echo. |
 | BREAK, BUILD, AUTO, GLOBAL | Nothing. |
 
@@ -150,7 +153,7 @@ They are not saved (see 10. Saving).
 
 ## 5. The pages
 
-There are 15. The four knobs always belong to the page you are on. Each knob is listed with what you hear as it turns.
+There are 16. The four knobs always belong to the page you are on. Each knob is listed with what you hear as it turns.
 The default is in brackets. A part's level and its send into the echo are on MIX only (see 5.13).
 
 ### 5.1 MAIN
@@ -264,7 +267,8 @@ chose.
 
 AUTO PLAY plays a whole set by itself, as a DJ would: it goes through the worlds, moves the tempo and
 the key, calls the breaks and the builds, and raises and lowers the music along a curve of its own. It plays the effects, takes parts out and brings
-them back, and throws sounds as the keys do.
+them back, and throws sounds as the keys do. Its sets draw from the first eight worlds; the four progressive
+worlds are yours to play.
 
 - AUTO PLAY (default OFF): right for ON, left for OFF.
 - MINUTES (default 60): how long the set is: 30, 60, 90, or ENDLESS.
@@ -337,6 +341,7 @@ ALGORITHM picks the type.
 | KNOCK | Shorter, with wood under the boom. |
 | ZIP | Falls from higher and slower, the zip of a dark kick. |
 | CRACK | Falls fast and tight, with a burst of bright noise on top, the snap of a hi-tech kick. |
+| PROG | Round and tight, with little click and the sub forward: a progressive kick. |
 
 ### 5.7 BASS
 
@@ -359,6 +364,7 @@ ALGORITHM picks the type, the bass's colour. Most drops pick another on its own;
 | HOLLOW | A thick sound, with a ring an octave below mixed in. |
 | SNAP | A hard click on each note, round under it. |
 | NASAL | A hollow, reedy buzz. |
+| ROLL | Soft and liquid, the bite closing slower: a progressive roll. |
 
 ### 5.8 PERC
 
@@ -380,6 +386,7 @@ ALGORITHM picks the type.
 | TIN | Rings longer, a small cheap cymbal. |
 | TICK | Short and thin, dry ticks. |
 | GRIT | The noise held in steps, dust in the machine. |
+| SHAKE | Short and soft, mostly noise: a shaker. |
 | SEED | A narrow, lower band of noise that swells in slowly and crackles in sparse grains, a shaker's seeds. |
 
 ### 5.9 EVENTS
@@ -469,6 +476,7 @@ ALGORITHM picks the type.
 | DRONE | Deeper and darker, a slow beating hum. |
 | GRAIN | Breaks the chord into grains with more air, a forest's crackle. |
 | PULSE | Cuts the chord in time with the music, in a pattern of sixteenths, a pad that breathes with the groove. |
+| PAD | A wide, slow, even chord: a progressive pad. |
 
 ### 5.13 MIX
 
@@ -485,7 +493,36 @@ rule.
 - MUTE (default OFF): turn right to mute the part, left to bring it back. It is the same as the black keys on ECHO (see 7. The
   performance).
 
-### 5.14 ECHO
+### 5.14 PATTERN
+
+![The PATTERN page: BASS, BAR 1/2, LOCKED, the seeded steps lit, STEP 1 NOTE 0 ACC OFF](img/screen-pattern.png "PATTERN")
+
+The step editor. The music generates its parts; here you can lock one and write it yourself. The page shows the
+chosen lane's two bars of sixteenths, one cell a step: a lit cell sounds, a dark one rests. The step playing is marked
+above. The lane and the bar are in the header; `LOCKED` means the lane plays your pattern, `FREE` means the world
+generates it again.
+
+| Control | Does |
+| --- | --- |
+| White keys | the sixteen steps of the bar: press to put a note in or take it out |
+| Black keys | the lane: BASS, HAT, OPEN, CLAP, RIDE, LINE |
+| OCT− / OCT+ | the bar (1 or 2) |
+| K1 | the last step touched: its note, for BASS and LINE (−12 to +24 semitones) |
+| K2 | the last step touched: its accent on or off |
+| K3 | the bar (1 or 2) |
+| K4 | seed the lane from the world's own pattern (turn right) |
+| ALGORITHM | lock the lane, or free it |
+| REC held | clear the lane |
+
+A lane starts free. Locking it seeds a pattern close to what the world plays (K-B-B-B for the bass, the hook's
+sixteenths for the line, the hats and the clap for the percussion); then edit it. The note of a step is the scale's
+semitones over the root; a step on a beat is the kick's place, so a bass note there is not heard (the engine keeps the
+two apart). The LINE follows the pad's chord: its notes are chord tones and move with the progression.
+
+The patterns belong to the world: switch world and the other world has its own (or none). SAVE on GLOBAL keeps them
+with everything else. A lane that is free is the generated part, exactly as before.
+
+### 5.15 ECHO
 
 ![The ECHO page: the grid of sixteen effects and the six parts, PING-PONG in the rule, Feedback 42, Tone 50, Time 3/16, Level 50](img/screen-echo.png "ECHO")
 
@@ -506,7 +543,7 @@ ALGORITHM picks the kind of echo.
 | TAPE | Wavers, darker and slightly driven. |
 | SMEAR | Blurs each repeat more, towards a reverb. |
 
-### 5.15 GLOBAL
+### 5.16 GLOBAL
 
 ![The GLOBAL page: SAVE: KEEP IT and GLOBAL in the rule, Lights HIGH, Theme NEON, CPU 0%](img/screen-global.png "GLOBAL, with changes not saved")
 
@@ -589,6 +626,10 @@ Tap REC again for a new take: from the next bar the old loop is gone and the new
 and it doesn't (`OFF`). Hold REC and the loop is gone (`CLEARED`). Resting with PLAY clears it too.
 
 ![A take: REC: BAR 1/4 at the left of the rule, SPRING at the lower right](img/screen-rec.png "A take, a key thrown")
+
+**On PATTERN.** The keys are the step editor instead (see 5.14): the white keys are the bar's sixteen steps and the
+black keys choose the lane. OCT− and OCT+ choose the bar, ALGORITHM locks the lane, and REC held clears it. The
+header's event names and the rhythm names are not shown there.
 
 ---
 
@@ -682,7 +723,8 @@ During AUTO PLAY the set calls them (see 5.5).
 
 PRESETS picks the world. Each is a place with its own tempo, root, bass and percussion, its own one-shot sounds and
 line, its own atmosphere and its own breaks. The change begins from the next bar. The world's name is in the header.
-Every knob works inside the world, and none of them is moved by the choice. Eight, slow and wet to fast and fine.
+Every knob works inside the world, and none of them is moved by the choice. Twelve, slow and wet to fast and fine:
+eight dark psy and hi-tech, then four progressive.
 
 | World | Tempo | Root | Break | Character |
 | --- | --- | --- | --- | --- |
@@ -694,13 +736,17 @@ Every knob works inside the world, and none of them is moved by the choice. Eigh
 | COPPER NERVE | 168 | F | 8 bars | Tight: a short metallic repeat, the staircases begin, a ride on the eighths, and a bar of triplets fairly often. |
 | GLASS INSECTS | 176 | F# | 8 bars | Bright hi-tech: clean sixteenths, a bright metallic line, staircases flying left and right, a ride. Short breaks. |
 | CHROME SWARM | 186 | G | 4 bars | Fast and fine: the detail in the line's fragments and in the events, the densest world, changing all the time, a ride, and almost no atmosphere in the groove. |
+| SEA OF NIGHT | 140 | G | 32 bars | Progressive: a soft rolling bass, a chord-progression pad, a repeating hook, a long intro and a long break. |
+| DEEP CURRENT | 138 | F | 48 bars | Deep progressive: the sub forward, few events, long layers, the pad high in the mix. |
+| GLASS HORIZON | 142 | A | 24 bars | Bright progressive: the hook higher, a ride, a wider pad, shorter layers. |
+| SLOW ORBIT | 136 | E | 64 bars | Dark progressive: a longer bass, the pad deep, a slow orbit. |
 
 ---
 
 ## 10. Saving
 
-On GLOBAL, tap SAVE to keep everything: the world, every knob of every page, Lights and Theme. They come back
-the next time the FM-1 starts. While something is not saved, the rule there says `SAVE: KEEP IT` and SAVE stays lit, and the header says
+On GLOBAL, tap SAVE to keep everything: the world, every knob of every page, Lights and Theme, and the PATTERN
+pages. They come back the next time the FM-1 starts. While something is not saved, the rule there says `SAVE: KEEP IT` and SAVE stays lit, and the header says
 `SAVED` when it is done, or `SAVE FAILED` if it could not be. Elsewhere SAVE calls a break (see 8. Sections), so go to GLOBAL to save.
 
 The types and shapes that ALGORITHM picks, the muted parts, the octave, the keys' loop and AUTO PLAY being on are not saved: the music
@@ -747,7 +793,7 @@ If you hear nothing, check that PLAY is lit and that MASTER is up. The logo is s
 
 If the colours seem lost, check THEME on GLOBAL: MONO has no colour.
 
-If the CPU reads `%!`, the music has made itself lighter for a while (see 5.15).
+If the CPU reads `%!`, the music has made itself lighter for a while (see 5.16).
 
 If the installer doesn't find the FM-1, use Chrome or Edge, allow MIDI when the browser asks, and close any other
 programs that use the FM-1's MIDI port.

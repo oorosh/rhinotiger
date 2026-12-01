@@ -11,14 +11,14 @@ usb_audio_in = true            # the music recordable over USB
 usb_audio_out = false
 midi_stamp = true              # MIDI in stamped as it lands: an optional clock followed evenly
 # the site
-tagline = "Generative dark psytrance and hi-tech for the FM-1"
+tagline = "Generative dark psytrance, progressive and hi-tech for the FM-1"
 repo = "https://github.com/hacha/rhinotiger"
 licence = "GPL-3.0-only"
 credits = "Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments). Started from fm1-base's template by Charles Vestal."
 
 # firmware.json, for firmware hubs (fm1-base docs/FIRMWARE-JSON.md)
 author = "hacha"
-description = "RhinoTiger is a generative psytrance firmware for the M-VAVE FM-1, from dark psy to hi-tech. A kick, a rolling FM bass, percussion, a repeating line and a held atmosphere play by themselves in eight worlds, with breaks, builds and drops. You steer it with four macro knobs and a mix with mutes; the keys throw one-shot sounds into the music, and on the echo page they play sixteen effects. AUTO PLAY plays a whole set, across the worlds."
+description = "RhinoTiger is a generative psytrance firmware for the M-VAVE FM-1, from dark psy to progressive and hi-tech. A kick, a rolling FM bass, percussion, a repeating line and a held atmosphere play by themselves in twelve worlds, with breaks, builds and drops. You steer it with four macro knobs and a mix with mutes; the keys throw one-shot sounds into the music, and on the echo page they play sixteen effects. The PATTERN page locks and edits the bass, the hook and the percussion. AUTO PLAY plays a whole set, across the worlds."
 tags = ["generative", "fm", "synth"]
 install = "https://hacha.github.io/rhinotiger/install/"
 site = "https://hacha.github.io/rhinotiger/"

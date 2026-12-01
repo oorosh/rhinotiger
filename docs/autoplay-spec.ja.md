@@ -98,9 +98,9 @@ SEQ ボタンを 3 回押すと開く（BREAK → BUILD → AUTO の順。ペー
 
 | 操作 | 結果 |
 | --- | --- |
-| GLOBAL ページで SAVE をタップ | `save()`: 設定レコード全体（`sizeof set` = 124 バイト）を保存。セット中も、保存されるのは人の手の設定（`set.par`）で、セットが動かしている値ではない。`set.world` もセット中は書き換えない（`world_step`） |
-| GLOBAL ページで SAVE を 1.5 秒押し続ける | `knobs_default()`: すべてのパラメータ、`auto_len` = 1、`auto_set` = 0、`auto_perf` = 50 を初期値に戻す。保存はしない（`set_dirty` が立つ）。AUTO が ON なら `au_push()` で、セットの値を改めてエンジンへ入れる |
-| 起動 | `app_init`: 保存された設定を読む。AUTO は常に OFF |
+| GLOBAL ページで SAVE をタップ | `save()`: 設定レコード全体（`sizeof set` = 124 バイト）と、`OBJ_PATTERN` の PATTERN のパターンを保存。セット中も、保存されるのは人の手の設定（`set.par`）で、セットが動かしている値ではない。`set.world` もセット中は書き換えない（`world_step`） |
+| GLOBAL ページで SAVE を 1.5 秒押し続ける | `knobs_default()`: すべてのパラメータ、`auto_len` = 1、`auto_set` = 0、`auto_perf` = 50、PATTERN の全レーンを初期値に戻す。保存はしない（`set_dirty` が立つ）。AUTO が ON なら `au_push()` で、セットの値を改めてエンジンへ入れる |
+| 起動 | `app_init`: 保存された設定とパターンを読む。AUTO は常に OFF |
 
 ### 2.3 設定レコードの形式と旧版の読み込み
 
