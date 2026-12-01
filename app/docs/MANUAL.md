@@ -341,13 +341,14 @@ ALGORITHM picks the type.
 | KNOCK | Shorter, with wood under the boom. |
 | ZIP | Falls from higher and slower, the zip of a dark kick. |
 | CRACK | Falls fast and tight, with a burst of bright noise on top, the snap of a hi-tech kick. |
-| PROG | Round and tight, with little click and the sub forward: a progressive kick. |
+| PROG | Round and tight, with almost no click and the sub forward: a progressive kick. |
 
 ### 5.7 BASS
 
 ![The BASS page: ROUND in the rule, Bite 50, Decay 50, Length 50, Drive 50](img/screen-bass.png "BASS")
 
-The rolling FM bass's sound.
+The rolling FM bass's sound. The progressive worlds add a pluck: the low-pass opens at each note and closes again over
+about 30 ms, so the roll is liquid rather than dark.
 
 - BITE (default 50): how hard each note bites at its start, from round to snarling.
 - DECAY (default 50): how long that bite stays. Lower is rounder, higher keeps the snarl through the note.
@@ -370,9 +371,11 @@ ALGORITHM picks the type, the bass's colour. Most drops pick another on its own;
 
 ![The PERC page: HISS in the rule, Hats 50, Open 50, Clap 50, Tone 50](img/screen-perc.png "PERC")
 
-The percussion: the hats, the open hat, the clap and the ride.
+The percussion: the hats, the open hat, the clap and the ride. The progressive worlds add a soft shaker on every
+sixteenth and leave the closed hats to the dark worlds; the open hat stays on the offbeat.
 
-- HATS (default 50): how loud the closed hats are, and how many of their weak sixteenths play. At 0 there are no hats, and no open hat.
+- HATS (default 50): how loud the closed hats are, and how many of their weak sixteenths play (in the progressive worlds:
+  the 16th shaker). At 0 there are no hats, no shaker, and no open hat.
 - OPEN (default 50): how long the open hat rings, from a quarter to four times the world's.
 - CLAP (default 50): how loud the clap on 2 and 4 is. At 0 there is none.
 - TONE (default 50): below 50 the whole percussion darkens, and at 0 it is muffled; above 50 the hats thin out and the clap's band

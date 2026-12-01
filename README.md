@@ -53,7 +53,8 @@ The twelve worlds, picked with PRESETS:
 - GLASS INSECTS (176): bright hi-tech, clean sixteenths, a bright metallic line, staircases flying left and right.
 - CHROME SWARM (186): fast and fine, the densest world, almost no atmosphere in the groove, breaks of only four bars.
 
-The progressive four, slower and smoother: a rolling bass, a chord stab or pad, a sidechain, a pluck hook.
+The progressive four, slower and smoother: a rolling bass with a filter pluck, a chord stab or pad, a sidechain, a
+pluck hook, and a 16th shaker instead of the dark worlds' closed hats.
 
 - SEA OF NIGHT (140, G): melodic, chord stabs and a pluck hook, a long intro and a long break.
 - DEEP CURRENT (138, F): deep and minimal, the sub forward, few events, a deep pad and a pluck line.

@@ -19,6 +19,7 @@ expect shedding 0
 wait 30000
 expect line_on >0
 expect line_hits >0
+expect meter2 >0     # the 16th shaker, the open hat and the clap
 wav progressive.wav
 wait 6000
 wavstop

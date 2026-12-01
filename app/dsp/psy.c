@@ -276,8 +276,9 @@ static struct {
     float lp;                          /* the bass's one-pole low-pass */
     float drift;                       /* the slow movement: 0..1 over 16 bars */
     float duck;                        /* the sidechain: 1 as the kick strikes, falling */
-    /* the percussion: each a hit's age (s, < 0 silent) and level */
+    /* the percussion: each a hit's age (s, < 0 silent) and level; the shaker its own */
     float h_t, h_v, o_t, o_v, c_t, c_v, r_t, r_v;
+    float sh_t, sh_v;
     float h_hp1, h_hp2, h_x1, h_x2;    /* the hats' two one-pole high-passes (shared by closed and open) */
     float c_low, c_band;               /* the clap's band-pass (state variable) */
     float r_ph[3];                     /* the ride's partials */
@@ -712,7 +713,7 @@ static const float PERC_TYPE[PS_NTYPE][PT_N] = {
     {0.45f, 0.5f, 0.4f, 0.5f, 0.06f, 1.0f, 0.0f, 0.0f, 1.25f},
     {1.1f, 1.1f, 1.2f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.55f},
     {2.2f, 0.8f, 0.9f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.13f, 0.015f},   /* (attack: s) */
-    {0.5f, 0.6f, 0.8f, 0.6f, 0.0f, 0.2f, 0.0f, 0.0f, 1.0f, 0.004f},   /* SHAKE: short, soft, mostly noise */
+    {0.5f, 0.6f, 0.8f, 0.6f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.004f},   /* SHAKE: short, soft noise (a shaker) */
 };
 
 /* the kick's types (ALGORITHM on the KICK page), taken as it strikes. None longer than the world's: after it is the
@@ -731,7 +732,7 @@ static const float KICK_TYPE[PS_NTYPE][KT_N] = {
     {0.011f, 0.9f, 0.35f, 0.6f, 1.8f, 2.5f, 1.08f},
     {0.022f, 1.6f, 0.40f, 0.8f, 2.0f, 0.0f, 1.0f},
     {0.007f, 1.1f, 0.36f, 0.4f, 2.4f, 0.0f, 0.92f, 1.0f},
-    {0.013f, 0.8f, 0.50f, 0.6f, 1.35f, 0.0f, 1.04f},   /* PROG: round, little click, the sub forward */
+    {0.018f, 0.6f, 0.55f, 0.25f, 1.0f, 0.0f, 1.05f},   /* PROG: round, almost no click, the sub forward */
 };
 
 int ps_ntypes(int part) { return part >= 0 && part < NPART ? (int)ntypes(part) : 1; }
@@ -1203,7 +1204,7 @@ void ps_init(void)
     for (k = 0; k < NPART; k++)        /* the world's types are not saved: start from the first */
         s.type[k] = 0;
     s.k_t = s.b_t = -1.0f;
-    s.h_t = s.o_t = s.c_t = s.r_t = -1.0f;
+    s.h_t = s.o_t = s.c_t = s.r_t = s.sh_t = -1.0f;
     s.h_k = s.o_k = s.c_k = s.r_k = 1.0f;
     s.h_a = s.o_a = 0.0001f;
     s.b_acc = 1.0f;
@@ -1460,13 +1461,18 @@ static void perc_step(const world_t *w, uint32_t t, uint32_t beat, uint32_t bar,
         ps_ui.hits[HIT_PERC]++;
         return;
     }
+    if (w->prog && t % 6u == 0u && bar >= hats_lay && s.out != 1u && hats > 0.0f) {   /* the 16th shaker */
+        s.sh_t = 0.0f;
+        s.sh_v = (six == 2u ? 0.55f : 0.35f) * hats;
+        ps_ui.hits[HIT_PERC]++;
+    }
     if (pl & (1u << PS_PAT_HAT)) {     /* the authored lane: the pattern, not the generated hats */
         if (bar >= hats_lay && s.out != 1u && hats > 0.0f && (pats[world].on[PS_PAT_HAT] >> pk & 1u)) {
             s.h_t = 0.0f;
             s.h_v = HAT_V[six] * hats;
             ps_ui.hits[HIT_PERC]++;
         }
-    } else if (six != 2u && bar >= hats_lay && s.out != 1u && hats > 0.0f) {
+    } else if (!w->prog && six != 2u && bar >= hats_lay && s.out != 1u && hats > 0.0f) {
         int weak = six == 0u;          /* (on the kick) */
         if (!(weak && m.energy < 0.0f && (float)(rnd() % 100u) < -70.0f * m.energy)) {   /* low Energy: fewer */
             s.h_t = 0.0f;
@@ -1943,7 +1949,15 @@ static float bass(const world_t *w, float dt)
     if (s.b_t >= 0.0f)
         s.b_t = t + dt;
     x = fm_tanhf(x * w->drive * (0.5f + (float)par[P_BASS_DRIVE] / 100.0f) * (1.0f + 1.5f * cf.acid));
-    s.lp += (x - s.lp) * (cf.b_lp + (1.0f - cf.b_lp) * cf.acid);   /* (Dark: darker; ACID: opening) */
+    {   /* the low-pass: Dark's, and the progressive pluck (open at the note, closing in ~30 ms) */
+        float k = cf.b_lp + (1.0f - cf.b_lp) * cf.acid;
+        if (w->prog) {
+            k += (1.0f - k) * 0.85f * fm_expf(-t * 32.0f);
+            if (k > 0.95f)
+                k = 0.95f;
+        }
+        s.lp += (x - s.lp) * k;
+    }
     return s.lp;
 }
 
@@ -2023,6 +2037,13 @@ static void perc(const world_t *w, float dt, float *l, float *r)
         *r += 1.1f * x;
         if ((s.h_t += dt) > w->hat_ms * s.h_k * 0.008f)
             s.h_t = -1.0f;
+    }
+    if (s.sh_t >= 0.0f) {               /* the progressive 16th shaker: short, soft, high */
+        x = hp * s.sh_v * fm_expf(-s.sh_t * 1000.0f / 32.0f) * 0.16f;
+        *l += 0.8f * x;
+        *r += 1.2f * x;
+        if ((s.sh_t += dt) > 0.12f)
+            s.sh_t = -1.0f;
     }
     if (s.o_t >= 0.0f) {
         x = hp * s.o_v * fm_expf(-s.o_t * 1000.0f / (w->open_ms * s.o_k)) * 0.22f * (s.o_t < s.o_a ? s.o_t / s.o_a : 1.0f);
