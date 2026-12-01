@@ -79,9 +79,10 @@ static int ln_on(const world_t *w, uint32_t i)   /* step i sounds (more Density:
 }
 
 static int ln_note(const world_t *w, uint32_t i)   /* step i's note under the top now: over it an octave down (or
-                                                    * more) where that stays in, else the top */
+                                                    * more) where that stays in, else the top; a hook follows the pad's
+                                                    * chord root */
 {
-    int n = ln.note[i], top = ln_top(w);
+    int n = ln.note[i] + (w->hook ? pad_root(w, s.tick / TPBAR) : 0), top = ln_top(w);
     while (n > top && n - 12 >= -2)
         n -= 12;
     return n > top ? top : n;
@@ -111,10 +112,36 @@ static void ln_draw_step(const world_t *w, uint32_t i)   /* step i anew (its not
     ln.r_slide[i] = (uint8_t)(rnd() % 100u);
 }
 
+/* the hook: a short repeating cell on the bar's strong sixteenths, its notes the chord's, transposed with the pad's
+ * progression (ln_note adds the bar's root); Drift mutates it a phrase at a time, not every four bars */
+static void ln_draw_hook(const world_t *w)
+{
+    static const uint8_t HIT[12] = {0, 2, 5, 7, 10, 12, 14, 17, 20, 22, 26, 29};
+    static const int8_t CELL[4][4] = {{0, 3, 7, 10}, {0, 3, 7, 12}, {0, 5, 7, 10}, {0, 3, 10, 7}};
+    uint32_t i, k;
+    for (i = 0; i < LN_STEPS; i++) {
+        ln.r_on[i] = 1000;
+        ln.note[i] = 0;
+        ln.acc[i] = 0;
+        ln.r_slide[i] = 0;
+    }
+    for (k = 0; k < 12u; k++) {
+        const int8_t *c = CELL[(w->pad_prog + (int)(k / 4u)) & 3];
+        i = HIT[k];
+        ln.r_on[i] = 0;
+        ln.note[i] = c[k & 3u];
+        ln.acc[i] = (uint8_t)(i % 4u == 0u);
+    }
+}
+
 static void ln_draw(const world_t *w)
 {
     uint32_t i;
     ln.drawn++;
+    if (w->hook) {
+        ln_draw_hook(w);
+        return;
+    }
     for (i = 0; i < LN_STEPS; i++)
         ln_draw_step(w, i);
 }
@@ -123,30 +150,46 @@ static void ln_draw(const world_t *w)
 static void ln_step(const world_t *w, uint32_t t, uint32_t bar, uint32_t rb, uint32_t pos16)
 {
     uint32_t i = pos16 % LN_STEPS;
+    int locked = pats[world].lock >> PS_PAT_LINE & 1u, on, note, acc, slide;
     float step_s = s.tick_len * 6.0f / PS_SR;
     if (t % 6u)
         return;
-    if (pos16 % 16u == 0u && t == 0u) {
+    if (!locked && pos16 % 16u == 0u && t == 0u) {
         if ((rb == 0u && pos16 == 0u) || line_new) {
             ln_draw(w);                /* the start, a drop, LFO held: anew */
             line_new = 0;
         }
-        else if (rb % 4u == 0u) {      /* every 4 bars: Mutate rewrites a few */
+        else if (rb % 4u == 0u && !w->hook) {   /* every 4 bars: Mutate rewrites a few (a hook: seldom) */
             int k, n = (int)((float)par[P_LINE_MUTATE] / 100.0f * 6.0f * (0.5f + m.drift) + (float)(rnd() % 100u) / 100.0f);
             for (k = 0; k < n; k++)
                 ln_draw_step(w, rnd() % LN_STEPS);
-        }
+        } else if (rb % 8u == 0u && w->hook && (float)(rnd() % 100u) < 35.0f * m.drift)
+            ln_draw_hook(w);
         if (rb % 8u == 0u) {           /* a phrase: plays or rests, by the world's presence (more likely after a rest;
                                         * where it is half or more, surely as the intro ends) */
+            uint32_t lay = w->lay_line ? w->lay_line : 16u;
             float p = w->line + (ln.playing ? 0.0f : 0.3f * w->line);
-            ln.playing = bar >= 16u && ((bar < 24u && w->line >= 0.5f) || (float)(rnd() % 100u) < 100.0f * p);
+            ln.playing = bar >= lay && ((bar < lay + 8u && w->line >= 0.5f) || (float)(rnd() % 100u) < 100.0f * p);
         }
     }
-    if (!ln.playing || !ln_on(w, i) || build_breath(s.tick / TPB % 4u))
+    if (locked) {                      /* the authored hook: the pattern, not the drawn phrase */
+        uint32_t k = pos16 % PAT_STEPS;
+        on = (int)(pats[world].on[PS_PAT_LINE] >> k & 1u);
+        note = pats[world].note[1][k] + pad_root(w, s.tick / TPBAR);   /* (the hook follows the pad's chord) */
+        acc = (int)(pats[world].acc[1][k / 8u] >> (k % 8u) & 1u);
+        slide = 0;
+        ln.playing = 1;
+    } else {
+        on = ln_on(w, i);
+        note = ln_note(w, i);
+        acc = ln.acc[i];
+        slide = ln_slide(w, i);
+    }
+    if (!ln.playing || !on || build_breath(s.tick / TPB % 4u))
         return;
     {
-        float f = note_hz(m.root + s.lift + w->line_oct + ln_note(w, i)) / PS_SR;
-        int sounding = ln.t >= 0.0f, glide = ln_slide(w, (i + LN_STEPS - 1u) % LN_STEPS) && sounding;
+        float f = note_hz(m.root + s.lift + w->line_oct + note) / PS_SR;
+        int sounding = ln.t >= 0.0f, glide = slide && sounding;
         float bite = (float)par[P_LINE_BITE] / 50.0f, d = (float)par[P_LINE_DECAY],   /* (50: the world's, as it was) */
               ms = w->line_ms * (d >= 50.0f ? 1.0f + (d - 50.0f) / 12.5f : 0.25f + 0.75f * d / 50.0f);   /* x0.25 .. x5 */
         ln.inc_to = f;
@@ -156,8 +199,8 @@ static void ln_step(const world_t *w, uint32_t t, uint32_t bar, uint32_t rb, uin
                 ln.cph = ln.mph = 0.0f;
         }
         ln.t = 0.0f;
-        ln.gate = step_s * (ln_slide(w, i) ? 1.05f : w->line_gate * (0.4f + 1.2f * (float)par[P_LINE_LEN] / 100.0f));
-        ln.idx = w->line_index * (ln.acc[i] ? 1.5f : 1.0f) * (1.0f + 0.4f * m.dark) * bite;
+        ln.gate = step_s * (slide ? 1.05f : w->line_gate * (0.4f + 1.2f * (float)par[P_LINE_LEN] / 100.0f));
+        ln.idx = w->line_index * (acc ? 1.5f : 1.0f) * (1.0f + 0.4f * m.dark) * bite;
         ln.idx_floor = w->line_index * 0.15f * bite;
         ln.idx_k = fm_expf(-1000.0f / (ms * PS_SR));
         ln.ratio = w->line_ratio;

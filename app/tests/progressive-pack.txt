@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 hacha
+# The four progressive worlds: each its tempo, its root and its parts sounding. SEA OF NIGHT 140, DEEP CURRENT 138,
+# GLASS HORIZON 142, SLOW ORBIT 136. A bar is about 1.7 s.
+wait 2400   # the logo (face, characters, all): silent, the play begins as it goes
+turn PRESET 6
+wait 100
+expect world 8
+expect bpm 140
+wait 4000
+expect meter0 >0
+expect meter5 >0
+turn PRESET 1
+wait 100
+expect world 9
+expect bpm 138
+wait 4000
+expect meter0 >0
+expect meter5 >0
+turn PRESET 1
+wait 100
+expect world 10
+expect bpm 142
+wait 4000
+expect meter0 >0
+expect meter5 >0
+turn PRESET 1
+wait 100
+expect world 11
+expect bpm 136
+wait 4000
+expect meter0 >0
+expect meter5 >0
+expect shedding 0
+# AUTO PLAY may begin on a progressive world (its first chapter is that world; the rest stay dark)
+tap SEQ
+wait 30
+tap SEQ
+wait 30
+tap SEQ
+wait 30
+expect page 4
+turn K1 1
+wait 100
+expect auto 1
+wait 4000
+expect auto 1

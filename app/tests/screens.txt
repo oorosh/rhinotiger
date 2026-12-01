@@ -89,14 +89,19 @@ turn K1 2
 wait 600
 shot screen-mix.png
 expect track 2
-tap FX
+tap EDIT
 wait 40
 expect page 13
+wait 600
+shot screen-pattern.png
+tap FX
+wait 40
+expect page 14
 wait 600
 shot screen-echo.png
 tap GLO
 wait 40
-expect page 14
+expect page 15
 turn K1 1
 wait 600
 shot screen-global.png

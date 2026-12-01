@@ -124,13 +124,13 @@ wait 50
 expect page 2
 tap FX
 wait 30
-expect page 13
+expect page 14
 tap SEQ
 wait 50
 expect page 2
 tap GLO
 wait 30
-expect page 14
+expect page 15
 tap SEQ
 wait 50
 expect page 2

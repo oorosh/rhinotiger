@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 hacha
+# The first progressive world (SEA OF NIGHT, 8): 140 BPM, the kick and the rolling bass from the top, the pad at once,
+# the hats at bar 8, the clap and the hook at bar 16. Its sections, cued: a break, a build, the drop. A WAV of the groove
+# is left in build/host/progressive.wav. A bar is about 1.7 s.
+wait 2400   # the logo (face, characters, all): silent, the play begins as it goes
+jack in
+turn PRESET 6
+wait 100
+expect world 8
+expect bpm 140
+listen
+wait 4000
+expect meter0 >0     # kick
+expect meter1 >0     # bass
+expect meter5 >0     # pad (the atmos)
+expect shedding 0
+# the hook comes in at bar 16: about 27 s
+wait 30000
+expect line_on >0
+expect line_hits >0
+wav progressive.wav
+wait 6000
+wavstop
+# a break, cued from the groove
+tap SAVE
+said BREAK NEXT BAR
+wait 2000
+expect section 1
+# its build, then the drop
+tap ARP
+said BUILD NEXT BAR
+wait 2000
+expect section 2
+wait 8000
+expect section 0
+expect drops >0
+expect shedding 0

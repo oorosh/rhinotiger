@@ -14,7 +14,7 @@
 
 #define PS_SR 44100.0f
 
-#define PS_NWORLD 8
+#define PS_NWORLD 12
 const char *ps_world_name(int w);
 void ps_init(void);
 void ps_world(int w);                  /* from the next bar */
@@ -156,12 +156,34 @@ void ps_colour(int c);
 int ps_colour_now(void);
 /* each part's type (ALGORITHM on its page, or on MIX its track's): a few sounds of it (ps_ntypes, up to PS_NTYPE), 0
  * the world's own. A type takes from a part's next note. The bass's are its colours. */
-#define PS_NTYPE 6
+#define PS_NTYPE 7
 void ps_type(int part, int t);
 int ps_type_now(int part);
 int ps_ntypes(int part);
 const char *ps_type_name(int part, int t);
 void ps_line_new(void);                /* the line's phrase drawn anew as the next bar begins */
+
+/* the patterns (the groove box): two bars of sixteenths a lane, per world; a lane locked plays its pattern, else the
+ * world generates it. Bars 0..1, steps 0..15. A note is semitones over the root (bass), or over the line's register
+ * (-12..24). Editing is live: the render reads the same arrays. The store's blob is PS_PAT_BLOB bytes at most. */
+#define PS_PAT_BARS 2
+#define PS_PAT_STEPS 16
+#define PS_PAT_BLOB 2048
+enum { PS_PAT_BASS, PS_PAT_HAT, PS_PAT_OPEN, PS_PAT_CLAP, PS_PAT_RIDE, PS_PAT_LINE, PS_PAT_N };
+int ps_pat_on(int lane, int bar, int step);
+void ps_pat_toggle(int lane, int bar, int step);
+int ps_pat_note(int lane, int bar, int step);
+void ps_pat_note_set(int lane, int bar, int step, int note);
+int ps_pat_acc(int lane, int bar, int step);
+void ps_pat_acc_set(int lane, int bar, int step, int on);
+int ps_pat_locked(int lane);
+void ps_pat_lock(int lane, int on);
+void ps_pat_clear(int lane);
+void ps_pat_seed(int lane);            /* the lane's pattern from what the world plays now */
+void ps_pat_reset(void);               /* every lane, every world: free, no steps */
+int ps_pat_step_now(void);             /* the sixteenth in the bar sounding (0..15; -1 resting) */
+int ps_pat_export(void *buf, int cap); /* the whole store (PS_PAT_BLOB at most): its size, 0 if it does not fit */
+int ps_pat_import(const void *buf, int len);   /* 0 read, -1 not a pattern store */
 /* the kit (ALGORITHM on MAIN): turns forward, another type for one part or a few of those heard, as the next bar
  * begins (the turns of a bar together: more, more parts, up to three); the groove one of them (another shape for four
  * bars, GROOVE's staying); back, the kit before (up to eight). ps_ui.kit_parts: bit

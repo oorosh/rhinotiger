@@ -15,8 +15,8 @@
 #define APP_TOUCH                        /* velocity and pressure from the keys (lib/touch.h): an event's bite */
 
 /* the store: the settings, and the panel calibration (the platform's) */
-enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_NOBJ };
-#define APP_STORE_MAP {0xFC000u, 0xDC000u}
+enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_PATTERN, OBJ_NOBJ };
+#define APP_STORE_MAP {0xFC000u, 0xDC000u, 0xDE000u}
 
 /* the contract: the platform calls these */
 void app_init(void);                     /* boot: the engine, then the saved settings (or defaults) */

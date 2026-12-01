@@ -36,8 +36,11 @@
  *  13 MIX (EDIT)             K1 the track (the six parts, as the pages), K2 its level, K3 its send into the echo
  *                            (the kick and the bass: none, not shown), K4 its mute (right on, left off); a strip a
  *                            track, its meter, its level and its send
- *  14 ECHO (FX)              K1..K4 Feedback, Tone, Time, Level (the return)
- *  15 GLOBAL (GLO)           K1..K2 Lights (the buttons' glow), Theme (the screen's colours and how they move: NEON,
+ *  14 PATTERN (EDIT)         the step editor: the white keys the bar's steps, the black keys the lane (BASS, HAT,
+ *                            OPEN, CLAP, RIDE, LINE), OCT the bar, K1 the step's note, K2 its accent, K3 the bar, K4
+ *                            seed the lane; ALGORITHM locks or frees it; REC held clears it
+ *  15 ECHO (FX)              K1..K4 Feedback, Tone, Time, Level (the return)
+ *  16 GLOBAL (GLO)           K1..K2 Lights (the buttons' glow), Theme (the screen's colours and how they move: NEON,
  *                            ACID, INFRA, ICE, MONO); K3 shows the audio's load (CPU); K4 none; SAVE here keeps
  *                            it all (tapped: as it is let go); held 1.5 s, every knob of every page back where it
  *                            began (the world's own sound: the knobs move from it), not kept until SAVE (SAVE lit);
@@ -60,7 +63,8 @@
  * (tapped, again: back; lit while sounding: KICK, BASS, PERC, EVENTS, LINE, ATMOS, the sounds' pages' order), G#4 a
  * fill on the next beat, A#4 half time while held (the kick on 1 and 3, the bass's roll in eighths), C#5 a gap (the
  * last beat to come of a bar silent: before a drop), D#5 the kick and the bass out while held (a break), F#5 every
- * part back. A key does what it did when pressed until let go. */
+ * part back. A key does what it did when pressed until let go. On PATTERN the keys are the step editor: the white
+ * keys the bar's sixteen steps, the black keys the lane; REC held clears the lane, ALGORITHM locks it. */
 #include "fastmath.h"
 #include "psy.h"
 #include "logo.h"
@@ -151,6 +155,7 @@ static void settings_apply(void)
     ps_world(set.world);
     theme_apply();
 }
+static void patterns_load(void);
 
 void app_init(void)
 {
@@ -181,6 +186,7 @@ void app_init(void)
     if (!ok)
         settings_defaults();
     settings_apply();
+    patterns_load();
     boot_hold = 1;                           /* (the boot's waits and the logo in silence: app_frame lets it go) */
 }
 
@@ -189,11 +195,11 @@ void app_init(void)
  * kick and the bass, ENV the percussion, LFO the line, EDIT the events and the atmos); FX the echo; GLO the global.
  * A button with two or three pages steps through them */
 enum { PG_MAIN, PG_GROOVE, PG_BREAK, PG_BUILD, PG_AUTO, PG_KICK, PG_BASS, PG_PERC, PG_EVENTS, PG_LINE, PG_LINE_SEQ, PG_ATMOS, PG_MIX,
-       PG_ECHO, PG_GLOBAL, NPAGE };
+       PG_PATTERN, PG_ECHO, PG_GLOBAL, NPAGE };
 static const char *const PAGE_NAME[NPAGE] = {"MAIN", "GROOVE", "BREAK", "BUILD", "AUTO", "KICK", "BASS", "PERC", "EVENTS", "LINE",
-                                             "LINE SEQ", "ATMOS", "MIX", "ECHO", "GLOBAL"};
+                                             "LINE SEQ", "ATMOS", "MIX", "PATTERN", "ECHO", "GLOBAL"};
 static const uint8_t PAGE_BTN[NPAGE] = {B_HOME, B_HOME, B_SEQ, B_SEQ, B_SEQ, B_SEL, B_SEL, B_ENV, B_ENV, B_LFO, B_LFO, B_LFO, B_EDIT,
-                                        B_FX, B_GLO};
+                                        B_EDIT, B_FX, B_GLO};
 /* MIX's tracks: the parts (PART_*), each its level, its send into the echo (-1: none, the kick's and the bass's low
  * end kept out of it) and its mute */
 #define NTRACK NPART
@@ -205,7 +211,7 @@ static const int8_t TRACK_LEVEL[NTRACK] = {P_KICK_LEVEL, P_BASS_LEVEL, P_PERC_LE
 static const int8_t TRACK_SEND[NTRACK] = {-1, -1, P_PERC_SEND, P_EV_ECHO, P_LINE_SEND, P_ATMOS_WASH};
 static uint8_t mix_track;                /* MIX's K1: the track K2 and K3 act on */
 /* the performance's keys (ECHO), and the parts muted (ECHO's black keys, MIX's K4) */
-enum { ROLE_EVENT, ROLE_FX, ROLE_BLACK };
+enum { ROLE_EVENT, ROLE_FX, ROLE_BLACK, ROLE_PAT };
 static struct {
     uint8_t role[NKEYS];                 /* what a key does, as it was pressed */
     uint16_t fx_held;
@@ -228,8 +234,9 @@ static int page_par(int p, int k)
         {P_LINE_DENSITY, P_LINE_MUTATE, P_LINE_RANGE, P_LINE_SLIDE},
         {P_ATMOS_COLOUR, P_ATMOS_AIR, P_ATMOS_MOTION, P_ATMOS_DEPTH},
         {-1, -1, -1, -1},                                /* MIX: K1 the track, K2 its level, K3 its send, K4 its mute */
+        {-1, -1, -1, -1},                                /* PATTERN: its own knobs */
         {P_ECHO_FB, P_ECHO_TONE, P_ECHO_TIME, P_ECHO_LEVEL},
-        {-1, -1, -1, -1},
+        {-1, -1, -1, -1},                                /* GLOBAL */
     };
     if (p == PG_MIX)
         return k == 1 ? TRACK_LEVEL[mix_track % NTRACK] : k == 2 ? TRACK_SEND[mix_track % NTRACK] : -1;
@@ -275,6 +282,7 @@ static struct {
     uint8_t msg_kit;                     /* the message a kit's: its words its parts' types, in their hues (the parts) */
     int8_t thrown_type;
     uint8_t page;
+    uint8_t pat_lane, pat_bar, pat_step; /* PATTERN: the lane, the bar, the last step touched */
     uint8_t redraw;
     int8_t oct;                          /* the keys' events' octave (OCT- / OCT+) */
     uint32_t logo_until;                 /* the logo stays until (the keys and knobs already work) */
@@ -300,6 +308,10 @@ static int algo_part(void)              /* ALGORITHM's part: the page's; on MIX,
 }
 
 static int grid_mode(void) { return ui.page == PG_ECHO; }   /* the keys the performance's */
+static int pat_mode(void) { return ui.page == PG_PATTERN; } /* the keys the pattern's */
+static const char *const PAT_LANE_NAME[PS_PAT_N] = {"BASS", "HAT", "OPEN", "CLAP", "RIDE", "LINE"};
+static const int8_t PAT_LANE_PART[PS_PAT_N] = {PART_BASS, PART_PERC, PART_PERC, PART_PERC, PART_PERC, PART_LINE};
+static int pat_note_lane(int lane) { return lane == PS_PAT_BASS || lane == PS_PAT_LINE; }
 
 /* s copied into d (cap bytes with the terminator); returns the length written */
 static uint32_t str_put(char *d, uint32_t cap, const char *s)
@@ -406,6 +418,9 @@ static uint32_t app_ms(void)
 /* the knobs of a page: K1..K4's names, values and positions ("": none) */
 static const char *knob_name(int page, int k)
 {
+    if (page == PG_PATTERN)
+        return k == 0 ? (pat_note_lane(ui.pat_lane) ? "NOTE" : "") : k == 1 ? (pat_note_lane(ui.pat_lane) ? "ACCENT" : "")
+             : k == 2 ? "BAR" : "SEED";
     if (page == PG_GLOBAL)
         return k == 0 ? "LIGHTS" : k == 1 ? "THEME" : k == 2 ? "CPU" : "";
     if (page == PG_BUILD)
@@ -440,6 +455,32 @@ static void par_text(int p, int v, char *t)   /* a parameter's value as the scre
 
 static void knob_value(int page, int k, char *t, int32_t *pos, int32_t *span)   /* text, and where in its range */
 {
+    if (page == PG_PATTERN) {
+        *t = 0;
+        *pos = 0;
+        *span = 0;
+        if (k == 0 && pat_note_lane(ui.pat_lane)) {
+            int n = ps_pat_note(ui.pat_lane, ui.pat_bar, ui.pat_step);
+            if (n > 0) {
+                t[0] = '+';
+                int_text(n, t + 1);
+            } else
+                int_text(n, t);
+            *pos = n + 12;
+            *span = 36;
+        } else if (k == 1 && pat_note_lane(ui.pat_lane)) {
+            int a = ps_pat_acc(ui.pat_lane, ui.pat_bar, ui.pat_step);
+            str_put(t, 12, a ? "ON" : "OFF");
+            *pos = a;
+            *span = 1;
+        } else if (k == 2) {
+            int_text(ui.pat_bar + 1, t);
+            *pos = ui.pat_bar;
+            *span = PS_PAT_BARS - 1;
+        } else if (k == 3)
+            *t = 0;                      /* (SEED: the label says it; a turn does it) */
+        return;
+    }
     if (page == PG_GLOBAL) {
         static const char *const LIGHTS[3] = {"OFF", "LOW", "HIGH"};
         *t = 0;
@@ -577,6 +618,35 @@ static void knob_turn(int k, int32_t d)
     uint32_t since = plat_ms() - ui.turned_at[k];   /* (since its last detent: how fast it turns) */
     ui.turned_at[k] = plat_ms();
     ui.redraw = 1;
+    if (page == PG_PATTERN) {            /* the pattern's knobs */
+        char v[16];
+        if (k == 2) {                    /* the bar */
+            ui.pat_bar = (uint8_t)clamp(ui.pat_bar + d, 0, PS_PAT_BARS - 1);
+            int_text(ui.pat_bar + 1, v);
+            app_say("BAR", v);
+        } else if (k == 3) {             /* seed the lane from the generated default */
+            if (d > 0) {
+                ps_pat_seed(ui.pat_lane);
+                app_say(PAT_LANE_NAME[ui.pat_lane], "SEEDED");
+            }
+        } else if (!pat_note_lane(ui.pat_lane))
+            app_say(PAT_LANE_NAME[ui.pat_lane], "NO NOTE");
+        else if (k == 0) {               /* the step's note */
+            int n = clamp(ps_pat_note(ui.pat_lane, ui.pat_bar, ui.pat_step) + (int32_t)d, -12, 24);
+            ps_pat_note_set(ui.pat_lane, ui.pat_bar, ui.pat_step, n);
+            if (n > 0) {
+                v[0] = '+';
+                int_text(n, v + 1);
+            } else
+                int_text(n, v);
+            app_say("NOTE", v);
+        } else {                         /* the accent: right on, left off */
+            int a = d > 0;
+            ps_pat_acc_set(ui.pat_lane, ui.pat_bar, ui.pat_step, a);
+            app_say("ACCENT", a ? "ON" : "OFF");
+        }
+        return;
+    }
     if (page == PG_GLOBAL) {
         if (k == 0)
             set.lights = (uint8_t)clamp(set.lights + d, 0, 2);
@@ -697,9 +767,24 @@ static void world_step(int32_t d)
     }
 }
 
+static uint32_t pat_buf[(PS_PAT_BLOB + 3u) / 4u];
+static int patterns_save(void)
+{
+    int n = ps_pat_export(pat_buf, (int)sizeof pat_buf);
+    return n > 0 && plat_store_save(OBJ_PATTERN, pat_buf, (uint32_t)n) == 0;
+}
+static void patterns_load(void)
+{
+    int n = plat_store_load(OBJ_PATTERN, pat_buf, (uint32_t)sizeof pat_buf);
+    if (n <= 0 || ps_pat_import(pat_buf, n) != 0)
+        ps_pat_reset();
+}
+
 static void save(void)
 {
-    if (plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0) {
+    int ok = plat_store_save(OBJ_SETTINGS, &set, sizeof set) == 0;
+    ok = patterns_save() && ok;
+    if (ok) {
         set_dirty = 0;
         app_say("SAVED", "");
     } else {
@@ -719,6 +804,7 @@ static void knobs_default(void)          /* every page's knobs where they began 
     set.auto_perf = 50;
     if (au.on)                           /* (AUTO PLAY's as the set has them) */
         au_push();
+    ps_pat_reset();
     set_dirty = 1;
     app_say("DEFAULTS", "SAVE: KEEP IT");
 }
@@ -744,6 +830,21 @@ static int grid_mode(void);
 
 static void key_down(int k, int vel)
 {
+    if (pat_mode()) {                    /* PATTERN: the white keys the steps, the black the lanes */
+        int b = key_place(k);
+        pf.role[k] = ROLE_PAT;
+        if (!key_black(k)) {
+            if (b >= 0 && b < PS_PAT_STEPS) {
+                ui.pat_step = (uint8_t)b;
+                ps_pat_toggle(ui.pat_lane, ui.pat_bar, b);
+                app_say(PAT_LANE_NAME[ui.pat_lane], ps_pat_on(ui.pat_lane, ui.pat_bar, b) ? "ON" : "OFF");
+            }
+        } else if (b >= 0 && b < PS_PAT_N) {
+            ui.pat_lane = (uint8_t)b;
+            app_say("LANE", PAT_LANE_NAME[b]);
+        }
+        return;
+    }
     if (!grid_mode()) {
         pf.role[k] = ROLE_EVENT;
         hd_hand_key();
@@ -811,7 +912,9 @@ static void key_up(int k)
         int id = key_place(k);
         pf.fx_held &= (uint16_t)~(1u << id);
         ps_fx(id, 0);
-    } else {
+    } else if (pf.role[k] == ROLE_PAT)
+        return;
+    else {
         int b = key_place(k);
         if (b == BK_HALF)
             ps_half(0);
@@ -1014,9 +1117,14 @@ static void input(void)
     }
     if ((btn & 1u << B_REC) && !ui.rec_held && plat_ms() - ui.rec_at >= 500u) {
         ui.rec_held = 1;
-        ps_rec(0);
-        app_say("REC", "CLEARED");
-    } else if ((up & 1u << B_REC) && !ui.rec_held) {
+        if (pat_mode()) {
+            ps_pat_clear(ui.pat_lane);
+            app_say(PAT_LANE_NAME[ui.pat_lane], "CLEARED");
+        } else {
+            ps_rec(0);
+            app_say("REC", "CLEARED");
+        }
+    } else if ((up & 1u << B_REC) && !ui.rec_held && !pat_mode()) {
         int st = ps_rec_state(), of, b = ps_rec_bar(&of);
         char t[8] = "1 BAR";
         hd_hand_key();
@@ -1053,7 +1161,11 @@ static void input(void)
     }
     if ((e = plat_enc(EN_ALGO)) != 0)
         ui.touched_at = app_ms();
-    if (e != 0 && ui.page == PG_GROOVE) {   /* GROOVE: the bass's shape */
+    if (e != 0 && pat_mode()) {             /* PATTERN: lock or free the lane */
+        int on = !ps_pat_locked(ui.pat_lane);
+        ps_pat_lock(ui.pat_lane, on);
+        app_say(PAT_LANE_NAME[ui.pat_lane], on ? "LOCKED" : "FREE");
+    } else if (e != 0 && ui.page == PG_GROOVE) {   /* GROOVE: the bass's shape */
         int c = (ps_bass_shape_now() + (int)e % PS_NSHAPE + PS_NSHAPE) % PS_NSHAPE;
         ps_bass_shape(c);
         app_say("BASS", ps_bass_shape_name(c));
@@ -1075,13 +1187,21 @@ static void input(void)
     } else if (e != 0)                             /* GLOBAL: none */
         app_say("NO ALGO", "");
     if (down & (1u << B_OCTDN | 1u << B_OCTUP)) {
-        char t[4];
-        ui.oct = (int8_t)clamp(ui.oct + (down & 1u << B_OCTUP ? 1 : 0) - (down & 1u << B_OCTDN ? 1 : 0), -1, 2);
-        ps_octave(ui.oct);
-        t[0] = ui.oct < 0 ? '-' : '+';
-        t[1] = (char)('0' + (ui.oct < 0 ? -ui.oct : ui.oct));
-        t[2] = 0;
-        app_say("OCTAVE", ui.oct ? t : "0");
+        int dir = (down & 1u << B_OCTUP ? 1 : 0) - (down & 1u << B_OCTDN ? 1 : 0);
+        if (pat_mode()) {                /* PATTERN: the bar */
+            char t[12];
+            ui.pat_bar = (uint8_t)clamp(ui.pat_bar + dir, 0, PS_PAT_BARS - 1);
+            int_text(ui.pat_bar + 1, t);
+            app_say("BAR", t);
+        } else {
+            char t[4];
+            ui.oct = (int8_t)clamp(ui.oct + dir, -1, 2);
+            ps_octave(ui.oct);
+            t[0] = ui.oct < 0 ? '-' : '+';
+            t[1] = (char)('0' + (ui.oct < 0 ? -ui.oct : ui.oct));
+            t[2] = 0;
+            app_say("OCTAVE", ui.oct ? t : "0");
+        }
     }
     for (k = 0; k < 4; k++)
         if ((e = plat_enc((int)(EN_K1 + k))) != 0) {
@@ -1116,6 +1236,24 @@ static void input(void)
                     kdim |= 1u << k;
                 if (key_black((int)k) && pl < BK_FILL && !((ps_ui.muted | (unsigned)ps_stat(10)) >> BK_PART[pl] & 1u))
                     klit |= 1u << k;
+            }
+            if (glow)
+                glow = 2;
+        }
+        if (pat_mode()) {                    /* the pattern: the steps on lit, the lane's black key lit */
+            for (k = 0; k < NKEYS; k++) {
+                int pl = key_place((int)k);
+                if (!key_black((int)k) && pl < PS_PAT_STEPS) {
+                    if (ps_pat_on(ui.pat_lane, ui.pat_bar, pl))
+                        klit |= 1u << k;
+                    else
+                        kdim |= 1u << k;
+                } else if (key_black((int)k) && pl < PS_PAT_N) {
+                    if (pl == ui.pat_lane)
+                        klit |= 1u << k;
+                    else
+                        kdim |= 1u << k;
+                }
             }
             if (glow)
                 glow = 2;
@@ -1609,6 +1747,62 @@ static void draw_knobs(uint32_t now)
     cv_blit(0, 180);
 }
 
+/* PATTERN: the lane's two bars of sixteenths, a cell a step, the one playing white; the last touched framed; under
+ * them the step's note and accent. The black keys choose the lane, the white keys the steps. */
+static void draw_pattern(uint32_t now)
+{
+    int lane = ui.pat_lane, bar = ui.pat_bar, i, cur = ps_pat_step_now();
+    (void)now;
+    int32_t x, y, hue = PART_HUE[PAT_LANE_PART[lane]];
+    char t[48], n[12];
+    cv_begin(240, 148, C_BLACK);
+    cv_text(8, 2, &FONT_B, PAT_LANE_NAME[lane], part_txt(hue, 255));
+    str_put(t, sizeof t, "BAR ");
+    int_text(bar + 1, t + 4);
+    str_put(t + 5, sizeof t - 5, "/2");
+    cv_text(100, 6, &FONT_XS, t, C_GRAY);
+    str_put(t, sizeof t, ps_pat_locked(lane) ? "LOCKED" : "FREE");
+    cv_text(232 - text_w(&FONT_XS, t), 6, &FONT_XS, t, ps_pat_locked(lane) ? C_WHITE : C_GRAY);
+    for (i = 0; i < PS_PAT_STEPS; i++) {
+        int on = ps_pat_on(lane, bar, i);
+        x = 8 + i * 14;
+        y = 26;
+        cv_rect(x, y, 12, 46, on ? part_col(hue + i * 40 / 4, i == cur ? 255 : 200)
+                                : i == cur ? C_GRAY : C_LINE);
+        if (i % 4 == 0) {                /* the beat */
+            int_text(i / 4 + 1, n);
+            cv_text(x, 76, &FONT_XS, n, C_GRAY);
+        }
+    }
+    if (cur >= 0)                        /* the step playing: a bar above it */
+        cv_rect(8 + cur * 14, 22, 12, 2, C_WHITE);
+    x = 8 + ui.pat_step * 14;            /* the last touched: framed */
+    cv_rect(x - 2, 24, 16, 1, C_WHITE);
+    cv_rect(x - 2, 73, 16, 1, C_WHITE);
+    cv_rect(x - 2, 24, 1, 50, C_WHITE);
+    cv_rect(x + 13, 24, 1, 50, C_WHITE);
+    {   /* the step's note and accent */
+        uint32_t k = str_put(t, sizeof t, "STEP ");
+        int_text(ui.pat_step + 1, t + k);
+        while (t[k])
+            k++;
+        if (pat_note_lane(lane)) {
+            int note = ps_pat_note(lane, bar, ui.pat_step);
+            k += str_put(t + k, sizeof t - k, "   NOTE ");
+            if (note > 0)
+                t[k++] = '+';
+            int_text(note, t + k);
+            while (t[k])
+                k++;
+            str_put(t + k, sizeof t - k, ps_pat_acc(lane, bar, ui.pat_step) ? "   ACC ON" : "   ACC OFF");
+        }
+        cv_text(8, 86, &FONT_B, t, C_HI);
+    }
+    cv_text(8, 112, &FONT_XS, "BLACK: LANE   ALGO: LOCK   REC: CLEAR", C_DIM);
+    cv_text(8, 128, &FONT_XS, "WHITE: STEPS   OCT: BAR", C_DIM);
+    cv_blit(0, 32);
+}
+
 static void draw(void)
 {
     uint32_t now = plat_ms();
@@ -1619,6 +1813,8 @@ static void draw(void)
         draw_mix(now);
     else if (grid_mode())
         draw_grid();
+    else if (ui.page == PG_PATTERN)
+        draw_pattern(now);
     else
         draw_lanes(now);
     draw_knobs(now);
@@ -1738,6 +1934,8 @@ void app_ui_init(void)
     }
 #endif
     ui.logo_layers = skip ? LOGO_FACE | LOGO_CHARS : LOGO_FACE;
+    ui.pat_lane = PS_PAT_BASS;
+    ui.pat_bar = ui.pat_step = 0;
     draw_logo(ui.logo_layers, skip);         /* (the host: no splash, the face first here) */
     ui.logo_at = plat_ms() - skip;
     ui.last_draw = plat_ms();
@@ -1939,6 +2137,31 @@ int app_expect(const char *what, int *got)
         *got = set.par[atoi(what + 5) % P_NPARAMS];
     else if (!strncmp(what, "engine", 6))    /* engineN: as the engine has it */
         *got = ps_get(atoi(what + 6));
+    else if (!strcmp(what, "shedding"))      /* the render near its time: lighter now */
+        *got = ps_shedding();
+    else if (!strcmp(what, "bass_hits"))     /* the bass's strikes so far */
+        *got = (int)ps_ui.hits[HIT_BASS];
+    else if (!strcmp(what, "line_hits"))     /* the line's notes so far */
+        *got = (int)ps_ui.hits[HIT_LINE];
+    else if (!strcmp(what, "lane_bass")) {   /* the bass lane's step 1 in the bar now (the engine's pattern) */
+        uint8_t st[24];
+        ps_lane(LANE_BASS, st);
+        *got = st[1] != 0;
+    }
+    else if (!strcmp(what, "pat_lane"))      /* PATTERN: the lane shown (PS_PAT_*) */
+        *got = ui.pat_lane;
+    else if (!strcmp(what, "pat_bar"))       /* its bar (0..1) */
+        *got = ui.pat_bar;
+    else if (!strcmp(what, "pat_step"))      /* the step last touched (0..15) */
+        *got = ui.pat_step;
+    else if (!strcmp(what, "pat_locked"))    /* the lane locked */
+        *got = ps_pat_locked(ui.pat_lane);
+    else if (!strncmp(what, "pat_on", 6))    /* pat_onN: step N on */
+        *got = ps_pat_on(ui.pat_lane, ui.pat_bar, atoi(what + 6));
+    else if (!strncmp(what, "pat_note", 8))  /* pat_noteN: step N's note */
+        *got = ps_pat_note(ui.pat_lane, ui.pat_bar, atoi(what + 8));
+    else if (!strncmp(what, "pat_acc", 7))   /* pat_accN: step N's accent */
+        *got = ps_pat_acc(ui.pat_lane, ui.pat_bar, atoi(what + 7));
     else
         return 0;
     return 1;

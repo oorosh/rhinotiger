@@ -95,7 +95,7 @@ expect muted 0
 # the echo's level: ECHO's K4
 tap FX
 wait 30
-expect page 13
+expect page 14
 expect param24 50
 turn K4 -5
 wait 30

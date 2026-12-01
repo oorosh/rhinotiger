@@ -5,7 +5,7 @@
  * The grid: 24 ticks a beat, so that both the sixteenth (6 ticks) and the sixteenth triplet (4) fall on it. The kick
  * is on a beat's first tick; the bass fills the beat's other sixteenths (K-B-B-B) or its other triplet sixteenths
  * (K-b-b-b-b-b). The two never sound at once: the kick is over before the bass's first note, the bass does not start
- * before it. No side-chain, only places.
+ * before it. The progressive worlds add a sidechain: the pad and the line duck under the kick.
  *
  * The percussion: closed hats on the sixteenths (the offbeat eighth left to the open hat), a clap on 2 and 4, a ride
  * on the eighths in some worlds. They come in over the first bars (hats, then the open hat, the clap, the ride) and
@@ -83,9 +83,16 @@ typedef struct {
     float line_ratio, line_index, line_ms;   /* its FM: ratio, the modulation and its fall (ms to 1/e) */
     float line_gate;                   /* its notes' length, of their step */
     float line_wah;                    /* the modulation swinging with the note, 0..1 */
+    /* the progressive worlds (0: the dark ones, as they were) */
+    uint8_t prog;                      /* 1: the pad's progression, the hook, the sidechain, the soft roll */
+    uint8_t pad_prog;                  /* the atmos's chord progression (0: fifths; 1..3) */
+    uint8_t duck;                      /* sidechain depth, 0..100 (0: none) */
+    uint8_t hook;                      /* the line draws a repeating hook, not a walk */
+    uint8_t lay_hat, lay_clap, lay_ride, lay_line;   /* bars before each comes in (0: 8, 16, 24, 16) */
+    uint8_t kick_ty, bass_ty;          /* the types a world takes as it comes (0: the first) */
 } world_t;
 
-/* the eight worlds, slow and wet to fast and fine (notes/psytrance.md 6) */
+/* the twelve worlds, slow and wet to fast and fine: eight dark, four progressive (notes/psytrance.md 6) */
 static const world_t W[PS_NWORLD] = {
     /* low and muffled, a soft stuttering bass, wet clicks, a thick murmur */
     {.name = "SWAMP RADIO", .bpm = 145, .root = 29, .gallop = 20, .off = 15, .bk = {25, 15, 30, 5, 10, 5, 10, 10, 15, 15, 5, 5}, .skip = 9,
@@ -151,6 +158,47 @@ static const world_t W[PS_NWORLD] = {
      .ev_density = 14, .ev_low = 10, .ev_mid = 35, .ev_runs = 50, .brk = 4,
      .line = 0.8f, .line_dens = 0.55f, .line_oct = 36, .line_range = 12, .line_chrom = 20,
      .line_ratio = 3.0f, .line_index = 2.2f, .line_ms = 12, .line_gate = 0.4f},
+    /* the progressive worlds: slower, a rolling bass, a chord-progression pad, a hook, the pads ducking under the kick */
+    /* melodic, the reference: a big pad, a repeating hook, a long intro and a long break */
+    {.name = "SEA OF NIGHT", .bpm = 140, .root = 31, .bk = {20, 20, 15, 20, 10, 10, 5, 5, 5, 5, 5, 5},
+     .turn = 25, .tk = {50, 30, 10, 10, 0}, .skip = 4,
+     .ratio = 1.0f, .index = 2.0f, .index_ms = 26, .floor = 0.15f, .gate = 0.55f, .drive = 1.1f, .kick_len = 1.0f, .kick_bright = 0.55f,
+     .hat_ms = 22, .open_ms = 90, .hat_hp = 0.82f, .clap_hz = 1200,
+     .ev_density = 2, .ev_low = 20, .ev_mid = 50, .ev_runs = 8, .atmos = 0.75f, .brk = 32,
+     .line = 0.85f, .line_dens = 0.35f, .line_oct = 24, .line_range = 12, .line_chrom = 10, .line_slide = 5,
+     .line_ratio = 1.0f, .line_index = 2.2f, .line_ms = 120, .line_gate = 0.7f, .line_wah = 0.2f,
+     .prog = 1, .pad_prog = 1, .duck = 55, .hook = 1, .lay_hat = 8, .lay_clap = 16, .lay_ride = 0, .lay_line = 16,
+     .kick_ty = 5, .bass_ty = 6},
+    /* deep and minimal: the sub, few events, long layers, the pad high in the mix */
+    {.name = "DEEP CURRENT", .bpm = 138, .root = 29, .bk = {20, 25, 15, 15, 10, 10, 5, 5, 5, 5, 5, 5},
+     .turn = 20, .tk = {50, 25, 15, 10, 0}, .skip = 6,
+     .ratio = 1.0f, .index = 1.8f, .index_ms = 30, .floor = 0.12f, .gate = 0.65f, .drive = 1.0f, .kick_len = 1.0f, .kick_bright = 0.5f,
+     .hat_ms = 24, .open_ms = 100, .hat_hp = 0.84f, .clap_hz = 1100,
+     .ev_density = 1, .ev_low = 25, .ev_mid = 45, .ev_runs = 5, .atmos = 0.8f, .brk = 48,
+     .line = 0.5f, .line_dens = 0.3f, .line_oct = 24, .line_range = 10, .line_chrom = 10, .line_slide = 10,
+     .line_ratio = 1.0f, .line_index = 2.0f, .line_ms = 160, .line_gate = 0.8f, .line_wah = 0.15f,
+     .prog = 1, .pad_prog = 2, .duck = 60, .hook = 0, .lay_hat = 8, .lay_clap = 16, .lay_ride = 0, .lay_line = 16,
+     .kick_ty = 5, .bass_ty = 6},
+    /* bright and euphoric: the hook higher, a ride, shorter layers */
+    {.name = "GLASS HORIZON", .bpm = 142, .root = 33, .bk = {15, 20, 15, 25, 10, 10, 5, 5, 5, 10, 10, 10},
+     .turn = 30, .tk = {30, 20, 25, 25, 0}, .skip = 4,
+     .ratio = 1.0f, .index = 2.2f, .index_ms = 22, .floor = 0.18f, .gate = 0.5f, .drive = 1.2f, .kick_len = 0.95f, .kick_bright = 0.65f,
+     .hat_ms = 20, .open_ms = 80, .hat_hp = 0.84f, .clap_hz = 1400, .ride = 1,
+     .ev_density = 4, .ev_low = 15, .ev_mid = 45, .ev_runs = 10, .atmos = 0.6f, .brk = 24,
+     .line = 0.8f, .line_dens = 0.45f, .line_oct = 36, .line_range = 14, .line_chrom = 15, .line_slide = 10,
+     .line_ratio = 1.5f, .line_index = 2.4f, .line_ms = 90, .line_gate = 0.6f, .line_wah = 0.25f,
+     .prog = 1, .pad_prog = 3, .duck = 45, .hook = 1, .lay_hat = 8, .lay_clap = 16, .lay_ride = 24, .lay_line = 16,
+     .kick_ty = 5, .bass_ty = 6},
+    /* dark progressive: a longer bass, the pad deep, a slow orbit */
+    {.name = "SLOW ORBIT", .bpm = 136, .root = 28, .bk = {25, 20, 20, 15, 10, 10, 5, 5, 5, 10, 10, 10},
+     .turn = 30, .tk = {40, 30, 15, 15, 0}, .skip = 5,
+     .ratio = 0.5f, .index = 2.4f, .index_ms = 30, .floor = 0.2f, .gate = 0.7f, .drive = 1.2f, .kick_len = 1.0f, .kick_bright = 0.6f,
+     .hat_ms = 24, .open_ms = 110, .hat_hp = 0.8f, .clap_hz = 1000,
+     .ev_density = 3, .ev_low = 40, .ev_mid = 40, .ev_runs = 5, .atmos = 0.85f, .brk = 64,
+     .line = 0.7f, .line_dens = 0.3f, .line_oct = 12, .line_range = 10, .line_chrom = 25, .line_slide = 20,
+     .line_ratio = 1.0f, .line_index = 2.0f, .line_ms = 200, .line_gate = 1.0f, .line_wah = 0.1f,
+     .prog = 1, .pad_prog = 1, .duck = 50, .hook = 1, .lay_hat = 16, .lay_clap = 24, .lay_ride = 0, .lay_line = 24,
+     .kick_ty = 5, .bass_ty = 6},
 };
 
 const char *ps_world_name(int w) { return W[(unsigned)w % PS_NWORLD].name; }
@@ -222,8 +270,10 @@ static struct {
     /* the bass */
     float b_t, b_gate;                 /* seconds since the note, how long it is held */
     float b_cph, b_mph, b_inc;         /* carrier and modulator phase (turns), the carrier's step */
+    float b_acc;                       /* a pattern's accent: its modulation, 1: none */
     float lp;                          /* the bass's one-pole low-pass */
     float drift;                       /* the slow movement: 0..1 over 16 bars */
+    float duck;                        /* the sidechain: 1 as the kick strikes, falling */
     /* the percussion: each a hit's age (s, < 0 silent) and level */
     float h_t, h_v, o_t, o_v, c_t, c_v, r_t, r_v;
     float h_hp1, h_hp2, h_x1, h_x2;    /* the hats' two one-pole high-passes (shared by closed and open) */
@@ -284,6 +334,7 @@ static struct {
     float z_g, z_low, z_band;          /* the riser: its level (glides), its band-pass */
     /* the atmos */
     float a_lvl;                       /* its level now (glides between the sections) */
+    float a_inc[3];                    /* the chord's notes now, gliding to the progression's (a bar's change: no click) */
     float a_ph[3][2], a_mph[3];        /* the chord's notes, left and right; each note's modulator */
     float a_m[7];                      /* the atmos's type, moving to it: AM_* */
     float a_pg;                        /* PULSE's gate, following its pattern (~4 ms) */
@@ -419,6 +470,188 @@ static float smear(int ch, float x)
 }
 
 static int build_breath(uint32_t beat);
+
+/* the progressive pads' chords: eight bars of three voices, semitones over the root; the bar's first is its root, and
+ * the line's hook follows it. 0 is the old fifths (and the dark worlds' atmos, which does not use this) */
+static const int8_t PAD_PROG[4][8][3] = {
+    {{0, 7, 12}, {0, 7, 12}, {0, 7, 12}, {0, 7, 12}, {0, 7, 12}, {0, 7, 12}, {0, 7, 12}, {0, 7, 12}},
+    /* i - VI - III - VII, two bars each: the minor loop of most progressive */
+    {{0, 3, 7}, {0, 3, 7}, {8, 12, 15}, {8, 12, 15}, {3, 7, 10}, {3, 7, 10}, {10, 14, 17}, {10, 14, 17}},
+    /* i - iv - VI - v */
+    {{0, 3, 7}, {0, 3, 7}, {5, 8, 12}, {5, 8, 12}, {8, 12, 15}, {8, 12, 15}, {7, 10, 14}, {7, 10, 14}},
+    /* i7 - VI - III - VII: the sevenths and the ninth, brighter */
+    {{0, 3, 10}, {0, 3, 10}, {8, 12, 19}, {8, 12, 19}, {3, 10, 15}, {3, 10, 15}, {10, 14, 17}, {10, 14, 17}},
+};
+static int pad_root(const world_t *w, uint32_t bar)
+{
+    return w && w->pad_prog ? PAD_PROG[w->pad_prog & 3][bar & 7u][0] : 0;
+}
+static const int8_t *pad_chord(const world_t *w, uint32_t bar)
+{
+    return PAD_PROG[w->pad_prog & 3][bar & 7u];
+}
+
+/* The patterns (the groove box): two bars of sixteenths a lane, per world; a locked lane plays these, else the world
+ * generates it. The editor writes them live (the render reads the same bytes: a bit toggled, no lock). A note is
+ * semitones over the root (bass) or over the line's register. */
+#define PAT_STEPS (PS_PAT_BARS * PS_PAT_STEPS)
+#define PAT_MAGIC 0x50544152u           /* "RATP" */
+#define PAT_VER 1u
+typedef struct {
+    uint8_t lock;                       /* 1 << PS_PAT_* */
+    uint32_t on[PS_PAT_N];              /* two bars of sixteenths, a bit each */
+    int8_t note[2][PAT_STEPS];          /* PS_PAT_BASS over the root, PS_PAT_LINE over its register (the pad's chord root added at play) */
+    uint8_t acc[2][PAT_STEPS / 8];      /* a bit each */
+} pat_t;
+static pat_t pats[PS_NWORLD];
+
+static int pat_slot(int lane) { return lane == PS_PAT_BASS ? 0 : lane == PS_PAT_LINE ? 1 : -1; }
+static int pat_bit(int bar, int step) { return (bar % PS_PAT_BARS) * PS_PAT_STEPS + (step % PS_PAT_STEPS); }
+int ps_pat_on(int lane, int bar, int step)
+{
+    if (lane < 0 || lane >= PS_PAT_N)
+        return 0;
+    return (int)(pats[want_world].on[lane] >> pat_bit(bar, step) & 1u);
+}
+void ps_pat_toggle(int lane, int bar, int step)
+{
+    if (lane < 0 || lane >= PS_PAT_N)
+        return;
+    pats[want_world].on[lane] ^= 1u << pat_bit(bar, step);
+}
+int ps_pat_note(int lane, int bar, int step)
+{
+    int sl = pat_slot(lane);
+    return sl < 0 ? 0 : pats[want_world].note[sl][pat_bit(bar, step)];
+}
+void ps_pat_note_set(int lane, int bar, int step, int note)
+{
+    int sl = pat_slot(lane);
+    if (sl < 0)
+        return;
+    pats[want_world].note[sl][pat_bit(bar, step)] = (int8_t)clampi(note, -12, 24);
+}
+int ps_pat_acc(int lane, int bar, int step)
+{
+    int sl = pat_slot(lane), k = pat_bit(bar, step);
+    return sl < 0 ? 0 : (int)(pats[want_world].acc[sl][k / 8] >> (k % 8) & 1u);
+}
+void ps_pat_acc_set(int lane, int bar, int step, int on)
+{
+    int sl = pat_slot(lane), k = pat_bit(bar, step);
+    if (sl < 0)
+        return;
+    if (on)
+        pats[want_world].acc[sl][k / 8] |= (uint8_t)(1u << (k % 8));
+    else
+        pats[want_world].acc[sl][k / 8] &= (uint8_t)~(1u << (k % 8));
+}
+int ps_pat_locked(int lane) { return lane >= 0 && lane < PS_PAT_N && (pats[want_world].lock >> lane & 1u); }
+
+void ps_pat_seed(int lane)
+{
+    static const uint8_t HIT[12] = {0, 2, 5, 7, 10, 12, 14, 17, 20, 22, 26, 29};
+    static const int8_t CELL[4] = {0, 3, 7, 10};
+    pat_t *p = &pats[want_world];
+    int sl = pat_slot(lane), i;
+    if (lane < 0 || lane >= PS_PAT_N)
+        return;
+    if (sl >= 0) {                      /* a clean slate: no notes or accents left from an edit */
+        for (i = 0; i < PAT_STEPS; i++)
+            p->note[sl][i] = 0;
+        for (i = 0; i < PAT_STEPS / 8; i++)
+            p->acc[sl][i] = 0;
+    }
+    switch (lane) {
+    case PS_PAT_BASS:
+        p->on[lane] = 0xEEEEEEEEu;      /* K-B-B-B: the kick's step left to it */
+        for (i = 0; i < PAT_STEPS; i++)
+            if (i % 4 == 1)
+                p->acc[0][i / 8] |= (uint8_t)(1u << (i % 8));
+        break;
+    case PS_PAT_HAT: p->on[lane] = 0xBBBBBBBBu; break;   /* the sixteenths but the open hat's */
+    case PS_PAT_OPEN: p->on[lane] = 0x44444444u; break;  /* the offbeat eighth */
+    case PS_PAT_CLAP: p->on[lane] = 0x00001010u; break;  /* 2 and 4 */
+    case PS_PAT_RIDE: p->on[lane] = 0x11111111u; break;  /* the quarters */
+    case PS_PAT_LINE:
+        p->on[lane] = 0;
+        for (i = 0; i < 12; i++) {
+            int k = HIT[i];
+            p->on[lane] |= 1u << k;
+            p->note[1][k] = CELL[i & 3];
+        }
+        break;
+    }
+}
+void ps_pat_lock(int lane, int on)
+{
+    if (lane < 0 || lane >= PS_PAT_N)
+        return;
+    if (on) {
+        if (!(pats[want_world].lock >> lane & 1u) && pats[want_world].on[lane] == 0)
+            ps_pat_seed(lane);
+        pats[want_world].lock |= (uint8_t)(1u << lane);
+    } else
+        pats[want_world].lock &= (uint8_t)~(1u << lane);
+}
+void ps_pat_clear(int lane)
+{
+    int sl = pat_slot(lane), i;
+    if (lane < 0 || lane >= PS_PAT_N)
+        return;
+    pats[want_world].on[lane] = 0;
+    if (sl >= 0) {
+        for (i = 0; i < PAT_STEPS; i++)
+            pats[want_world].note[sl][i] = 0;
+        for (i = 0; i < PAT_STEPS / 8; i++)
+            pats[want_world].acc[sl][i] = 0;
+    }
+}
+void ps_pat_reset(void)
+{
+    int w, i;
+    for (w = 0; w < PS_NWORLD; w++) {
+        uint8_t *b = (uint8_t *)&pats[w];
+        for (i = 0; i < (int)sizeof(pat_t); i++)
+            b[i] = 0;
+    }
+}
+int ps_pat_step_now(void) { return playing ? (int)((s.tick ? s.tick - 1u : 0u) / 6u % PS_PAT_STEPS) : -1; }
+
+int ps_pat_export(void *buf, int cap)
+{
+    uint32_t need = 8u + (uint32_t)sizeof pats;
+    uint8_t *d = (uint8_t *)buf;
+    uint32_t i;
+    if (need > (uint32_t)cap)
+        return 0;
+    ((uint32_t *)buf)[0] = PAT_MAGIC;
+    ((uint32_t *)buf)[1] = PAT_VER;
+    for (i = 0; i < (uint32_t)sizeof pats; i++)
+        d[8u + i] = ((const uint8_t *)pats)[i];
+    return (int)need;
+}
+int ps_pat_import(const void *buf, int len)
+{
+    const uint8_t *src = (const uint8_t *)buf;
+    uint32_t i;
+    int w, k;
+    if (len < 8 || ((const uint32_t *)buf)[0] != PAT_MAGIC || ((const uint32_t *)buf)[1] != PAT_VER)
+        return -1;
+    if (len < 8 + (int)sizeof pats)
+        return -1;
+    for (i = 0; i < (uint32_t)sizeof pats; i++)
+        ((uint8_t *)pats)[i] = src[8u + i];
+    for (w = 0; w < PS_NWORLD; w++) {  /* a store from the outside: keep it in range */
+        pats[w].lock &= (uint8_t)((1u << PS_PAT_N) - 1u);
+        for (k = 0; k < PAT_STEPS; k++) {
+            pats[w].note[0][k] = (int8_t)clampi(pats[w].note[0][k], -12, 24);
+            pats[w].note[1][k] = (int8_t)clampi(pats[w].note[1][k], -12, 24);
+        }
+    }
+    return 0;
+}
+
 #include "events.c"
 #include "fx.c"
 #include "line.c"
@@ -427,12 +660,12 @@ static int build_breath(uint32_t beat);
 /* the queue's commands: bits 16.. the kind (0 a key, 1 an effect, 2 a mute, 3 out, 4 a fill) */
 enum { CMD_KEY, CMD_FX, CMD_MUTE, CMD_OUT, CMD_FILL, CMD_TYPE, CMD_REC, CMD_HALF, CMD_GAP };
 static const char *const TYPE_NAME[6][PS_NTYPE] = {   /* PART_*; as many as each has */
-    [PART_KICK] = {"SOLID", "HARD", "KNOCK", "ZIP", "CRACK"},
-    [PART_BASS] = {"ROUND", "BITTEN", "METAL", "HOLLOW", "SNAP", "NASAL"},
+    [PART_KICK] = {"SOLID", "HARD", "KNOCK", "ZIP", "CRACK", "PROG"},
+    [PART_BASS] = {"ROUND", "BITTEN", "METAL", "HOLLOW", "SNAP", "NASAL", "ROLL"},
     [PART_LINE] = {"ACID", "GLASS", "GROWL", "REED", "BEND", "CRUSH"},
-    [PART_PERC] = {"HISS", "TIN", "TICK", "GRIT", "SEED"},
+    [PART_PERC] = {"HISS", "TIN", "TICK", "GRIT", "SEED", "SHAKE"},
     [PART_EVENTS] = {"ALIVE", "METAL", "LIQUID", "SHARD", "GHOST", "RATCHET"},
-    [PART_ATMOS] = {"MIST", "CHIME", "DRONE", "GRAIN", "PULSE"},
+    [PART_ATMOS] = {"MIST", "CHIME", "DRONE", "GRAIN", "PULSE", "PAD"},
 };
 static uint32_t ntypes(int part)
 {
@@ -456,6 +689,7 @@ static const float ATMOS_TYPE[PS_NTYPE][AM_N] = {
     {1.0f, 1.8f, 0.006f, 0.5f, 0.5f, 0.0f},
     {2.0f, 1.2f, 0.0016f, 1.2f, 1.6f, 1.0f},
     {2.0f, 1.3f, 0.003f, 1.5f, 0.4f, 0.0f, 1.0f},
+    {1.0f, 1.4f, 0.004f, 1.3f, 0.3f, 0.0f, 0.0f},   /* PAD: a wide, slow, even chord */
 };
 
 /* the percussion's types (ALGORITHM on the PERC page): the hats' source (moving to it) and each one's decay (taken as
@@ -474,6 +708,7 @@ static const float PERC_TYPE[PS_NTYPE][PT_N] = {
     {0.45f, 0.5f, 0.4f, 0.5f, 0.06f, 1.0f, 0.0f, 0.0f, 1.25f},
     {1.1f, 1.1f, 1.2f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.55f},
     {2.2f, 0.8f, 0.9f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.13f, 0.015f},   /* (attack: s) */
+    {0.5f, 0.6f, 0.8f, 0.6f, 0.0f, 0.2f, 0.0f, 0.0f, 1.0f, 0.004f},   /* SHAKE: short, soft, mostly noise */
 };
 
 /* the kick's types (ALGORITHM on the KICK page), taken as it strikes. None longer than the world's: after it is the
@@ -492,6 +727,7 @@ static const float KICK_TYPE[PS_NTYPE][KT_N] = {
     {0.011f, 0.9f, 0.35f, 0.6f, 1.8f, 2.5f, 1.08f},
     {0.022f, 1.6f, 0.40f, 0.8f, 2.0f, 0.0f, 1.0f},
     {0.007f, 1.1f, 0.36f, 0.4f, 2.4f, 0.0f, 0.92f, 1.0f},
+    {0.013f, 0.8f, 0.50f, 0.6f, 1.35f, 0.0f, 1.04f},   /* PROG: round, little click, the sub forward */
 };
 
 int ps_ntypes(int part) { return part >= 0 && part < NPART ? (int)ntypes(part) : 1; }
@@ -812,7 +1048,7 @@ static int lane_roll(uint8_t out[24], uint32_t lo)
 
 static void lane_poly(uint8_t out[24])   /* POLY's kick: each sixteenth a dotted grid's stroke falls in */
 {
-    uint32_t len = build_len(), i, d;
+    uint32_t i, d;
     for (i = 0; i < 16u; i++) {
         uint32_t pb = s.sec_bar * 4u + i / 4u, st, grid = poly_grid(pb, &st);
         if (build_breath(i / 4u))
@@ -859,6 +1095,14 @@ int ps_lane(int lane, uint8_t out[24])
         }
         if (!groove && !gro && !fake)
             break;
+        if (groove && (pats[world].lock >> PS_PAT_BASS & 1u)) {   /* the authored bassline */
+            for (i = 0; i < 16u; i++) {
+                uint32_t k = (rb % PS_PAT_BARS) * PS_PAT_STEPS + i;
+                if (pats[world].on[PS_PAT_BASS] >> k & 1u)
+                    out[i] = 2;
+            }
+            break;
+        }
         if (fx.half || fx.auto_half || half_build()) {                 /* HALF: an eighth's roll after the kick on 1 and 3 */
             for (i = 0; i < 16u; i++)
                 out[i] = i % 8u && !(i & 1u) && !build_breath(i / 4u) ? 2 : 0;
@@ -916,6 +1160,14 @@ int ps_lane(int lane, uint8_t out[24])
         }
         break;
     case LANE_LINE:
+        if (pats[world].lock >> PS_PAT_LINE & 1u) {   /* the authored hook, over the pad's chord now */
+            for (i = 0; i < 16u; i++) {
+                uint32_t k = (rb % PS_PAT_BARS) * PS_PAT_STEPS + i;
+                if (pats[world].on[PS_PAT_LINE] >> k & 1u)
+                    out[i] = (uint8_t)(1 + clampi(pats[world].note[1][k] + pad_root(w, bar) + 2, 0, 30));
+            }
+            break;
+        }
         if (ln.playing)
             for (i = 0; i < 16u; i++) {
                 uint32_t k = (rb % 2u) * 16u + i;
@@ -948,6 +1200,7 @@ void ps_init(void)
     s.h_t = s.o_t = s.c_t = s.r_t = -1.0f;
     s.h_k = s.o_k = s.c_k = s.r_k = 1.0f;
     s.h_a = s.o_a = 0.0001f;
+    s.b_acc = 1.0f;
     s.k_ty = KICK_TYPE[0];
     s.p_w[0] = s.p_w[3] = 1.0f;
     s.gap_g = 1.0f;
@@ -1012,6 +1265,14 @@ int ps_stat(int which)
                : which == 13 ? (int)ag_lights() : (int)(fx.auto_atm * 100.0f + 0.5f);
     if (which <= 3)
         return which == 0 ? (int)ev.fired : which == 1 ? ev.nmem : which == 2 ? ev.last_type : (int)ln.drawn;
+    if (pats[world].lock >> PS_PAT_LINE & 1u) {   /* the authored hook, over the pad's chord now */
+        int root = pad_root(w, s.tick / TPBAR);
+        for (i = 0; i < LN_STEPS; i++) {
+            int on = (int)(pats[world].on[PS_PAT_LINE] >> i & 1u), note = pats[world].note[1][i] + root;
+            r = which == 4 ? r + on : which == 5 ? (i && r > note ? r : note) : r;
+        }
+        return r;
+    }
     for (i = 0; i < LN_STEPS; i++)     /* the line's steps as heard now: 4 on, 5 the highest note, 6 sliding */
         r = which == 4 ? r + ln_on(w, i) : which == 5 ? (i && r > ln_note(w, i) ? r : ln_note(w, i))
                                                      : r + ln_slide(w, i);
@@ -1152,6 +1413,10 @@ static void perc_step(const world_t *w, uint32_t t, uint32_t beat, uint32_t bar,
     uint32_t six = t / 6u;             /* the sixteenth in the beat */
     static const float HAT_V[4] = {0.55f, 0.80f, 0.0f, 1.0f};
     float hats = (float)par[P_HATS] / 50.0f;
+    uint32_t hats_lay = w->lay_hat, open_lay = w->lay_hat ? w->lay_hat : 8u,
+             clap_lay = w->lay_clap ? w->lay_clap : 16u, ride_lay = w->lay_ride ? w->lay_ride : 24u;   /* (the layers) */
+    uint8_t pl = pats[world].lock;
+    uint32_t pk = (rb % PS_PAT_BARS) * PS_PAT_STEPS + t / 6u;   /* the pattern's step (a sixteenth) */
     if (s.sec == SEC_BUILD && !build_grooves()) {
         build_step(t, beat);
         return;
@@ -1187,7 +1452,13 @@ static void perc_step(const world_t *w, uint32_t t, uint32_t beat, uint32_t bar,
         ps_ui.hits[HIT_PERC]++;
         return;
     }
-    if (six != 2u && s.out != 1u && hats > 0.0f) {
+    if (pl & (1u << PS_PAT_HAT)) {     /* the authored lane: the pattern, not the generated hats */
+        if (bar >= hats_lay && s.out != 1u && hats > 0.0f && (pats[world].on[PS_PAT_HAT] >> pk & 1u)) {
+            s.h_t = 0.0f;
+            s.h_v = HAT_V[six] * hats;
+            ps_ui.hits[HIT_PERC]++;
+        }
+    } else if (six != 2u && bar >= hats_lay && s.out != 1u && hats > 0.0f) {
         int weak = six == 0u;          /* (on the kick) */
         if (!(weak && m.energy < 0.0f && (float)(rnd() % 100u) < -70.0f * m.energy)) {   /* low Energy: fewer */
             s.h_t = 0.0f;
@@ -1195,17 +1466,34 @@ static void perc_step(const world_t *w, uint32_t t, uint32_t beat, uint32_t bar,
             ps_ui.hits[HIT_PERC]++;
         }
     }
-    if (six == 2u && bar >= 8u && s.out != 2u && hats > 0.0f) {
+    if (pl & (1u << PS_PAT_OPEN)) {
+        if (bar >= open_lay && s.out != 2u && hats > 0.0f && (pats[world].on[PS_PAT_OPEN] >> pk & 1u)) {
+            s.o_t = 0.0f;
+            s.o_v = hats > 1.0f ? 1.0f : hats;
+            ps_ui.hits[HIT_PERC]++;
+        }
+    } else if (six == 2u && bar >= open_lay && s.out != 2u && hats > 0.0f) {
         s.o_t = 0.0f;
         s.o_v = hats > 1.0f ? 1.0f : hats;
         ps_ui.hits[HIT_PERC]++;
     }
-    if (six == 0u && (half_build() ? beat == 2u : beat == 1u || beat == 3u) && bar >= 16u && s.out != 3u) {
+    if (pl & (1u << PS_PAT_CLAP)) {
+        if (bar >= clap_lay && s.out != 3u && (pats[world].on[PS_PAT_CLAP] >> pk & 1u)) {
+            s.c_t = 0.0f;
+            s.c_v = (float)par[P_CLAP] / 50.0f;
+            ps_ui.hits[HIT_PERC]++;
+        }
+    } else if (six == 0u && (half_build() ? beat == 2u : beat == 1u || beat == 3u) && bar >= clap_lay && s.out != 3u) {
         s.c_t = 0.0f;
         s.c_v = (float)par[P_CLAP] / 50.0f;
         ps_ui.hits[HIT_PERC]++;
     }
-    if (w->ride && six % 2u == 0u && bar >= 24u && s.out != 4u) {
+    if (pl & (1u << PS_PAT_RIDE)) {
+        if (bar >= ride_lay && s.out != 4u && (pats[world].on[PS_PAT_RIDE] >> pk & 1u)) {
+            s.r_t = 0.0f;
+            s.r_v = six == 2u ? 1.0f : 0.6f;
+        }
+    } else if (w->ride && six % 2u == 0u && bar >= ride_lay && s.out != 4u) {
         s.r_t = 0.0f;
         s.r_v = six == 2u ? 1.0f : 0.6f;
     }
@@ -1380,10 +1668,8 @@ static void turn_draw(const world_t *w, uint32_t rb)   /* a phrase begins: its e
     s.turn = (uint8_t)(1u + i);
 }
 
-static void bass_note(const world_t *w, uint32_t span, int turn)   /* the bass strikes, its room span ticks; turn: semitones
-                                                                    * up (a jump then not) */
+static void bass_start(const world_t *w, uint32_t span, int semi, int acc)   /* a note at semi over the root */
 {
-    int jump = w->jump && rnd() % 100u < w->jump ? ((rnd() & 1u) ? 12 : 7) : 0;
     s.b_t = 0.0f;
     s.b_cph = s.b_mph = 0.0f;          /* every note from the same place: the roll is tight */
     s.b_gate = w->gate * cf.b_len * s.tick_len * (float)span / PS_SR;   /* (LENGTH) */
@@ -1392,8 +1678,19 @@ static void bass_note(const world_t *w, uint32_t span, int turn)   /* the bass s
         if (s.b_gate > most)
             s.b_gate = most;
     }
-    s.b_inc = note_hz(m.root + s.lift + (turn ? turn : jump)) / PS_SR;
+    s.b_inc = note_hz(m.root + s.lift + semi) / PS_SR;
+    s.b_acc = acc ? 1.35f : 1.0f;
     ps_ui.hits[HIT_BASS]++;
+}
+static void bass_note(const world_t *w, uint32_t span, int turn)   /* the bass strikes, its room span ticks; turn: semitones
+                                                                    * up (a jump then not) */
+{
+    int jump = w->jump && rnd() % 100u < w->jump ? ((rnd() & 1u) ? 12 : 7) : 0;
+    bass_start(w, span, turn ? turn : jump, 1);
+}
+static void bass_note_semi(const world_t *w, uint32_t span, int semi, int acc)
+{
+    bass_start(w, span, semi, acc);
 }
 
 static void step(const world_t *w)     /* a tick begins: what strikes on it */
@@ -1514,6 +1811,13 @@ static void step(const world_t *w)     /* a tick begins: what strikes on it */
         }
         return;
     }
+    if (groove && t % 6u == 0u && (pats[world].lock >> PS_PAT_BASS & 1u)) {   /* the authored bassline */
+        uint32_t k = (rb % PS_PAT_BARS) * PS_PAT_STEPS + t / 6u;
+        if (!bass_rests && (pats[world].on[PS_PAT_BASS] >> k & 1u))
+            bass_note_semi(w, 6u, pats[world].note[0][k],
+                           (int)(pats[world].acc[0][k / 8u] >> (k % 8u) & 1u));
+        return;
+    }
     {
         uint32_t pat = kf == KF_DOUBLE ? 0u : bass_pat(rb), roll = pat == 2u ? 4u : 6u;   /* (DOUBLE: K-B-B-K) */   /* triplets: K-b-b-b-b-b; a gallop: K-.-B-B; an
                                                                     * offbeat: K-.-B-. */
@@ -1534,6 +1838,7 @@ static float kick(float dt)
     if (t < 0.0f)
         return 0.0f;
     if (t == 0.0f) {                                /* its type and DRIVE, as it strikes */
+        s.duck = 1.0f;                              /* (the sidechain: the pad and the line duck under it) */
         s.k_ty = KICK_TYPE[s.type[PART_KICK]];
         s.k_mph = 0.0f;
         s.k_dr = s.k_ty[KT_DRIVE];
@@ -1590,7 +1895,8 @@ static float kick(float dt)
  *          under it
  *   NASAL  the modulator an octave over the note: odd harmonics only, a hollow buzz */
 static const float COLOUR[PS_NTYPE][4] = {{1.0f, 1.0f, 1.0f, 0.0f}, {1.0f, 1.35f, 1.0f, 0.0f}, {1.5f, 0.8f, 1.0f, 0.0f},
-                                          {0.5f, 1.25f, 1.0f, 0.0f}, {1.0f, 1.9f, 4.0f, 0.6f}, {2.0f, 0.95f, 1.0f, 0.0f}};
+                                          {0.5f, 1.25f, 1.0f, 0.0f}, {1.0f, 1.9f, 4.0f, 0.6f}, {2.0f, 0.95f, 1.0f, 0.0f},
+                                          {1.0f, 0.85f, 1.5f, 0.0f}};   /* ROLL: soft and liquid, the bite closing slower */
 
 static float bass(const world_t *w, float dt)
 {
@@ -1610,7 +1916,7 @@ static float bass(const world_t *w, float dt)
     idx = w->index * bite * (1.0f - 0.5f * depth + depth * s.drift);   /* the slow movement opens and closes it */
     idx = idx * fm_expf(-t * cf.b_idx_k * COLOUR[s.type[PART_BASS]][2] * (1.0f - 0.8f * cf.acid)) +
           w->floor * bite * cf.b_floor;   /* (DECAY: how fast it closes; ACID: slower, staying open) */
-    idx *= 1.0f + 2.5f * cf.acid;      /* (ACID: opening, screaming) */
+    idx *= (1.0f + 2.5f * cf.acid) * s.b_acc;   /* (ACID: opening, screaming; a pattern's accent) */
     mo = fm_sin_turns(s.b_mph);
     x = fm_sin_turns(s.b_cph + idx * mo * 0.159155f) * env;
     {
@@ -1793,7 +2099,8 @@ static float riser(float n, float *l, float *r)
 /* the atmos, a sample: l and r added to; returns what goes to the echo (Wash) */
 static float atmos(const world_t *w, float n, float *l, float *r)
 {
-    float lvl = (float)par[P_ATMOS_LEVEL] / 70.0f, target = playing ? (s.sec == SEC_MAIN ? w->atmos : 1.0f) * lvl * fx.auto_atm : 0.0f; /* (resting: it fades away) */
+    float lvl = (float)par[P_ATMOS_LEVEL] / 70.0f,
+          target = playing ? (s.sec == SEC_MAIN ? w->atmos : 1.0f) * lvl * fx.auto_atm * (w->prog ? 1.5f : 1.0f) : 0.0f; /* (resting: it fades away; the progressive pad leads) */
     float colour = (float)par[P_ATMOS_COLOUR] / 100.0f, air = (float)par[P_ATMOS_AIR] / 100.0f, wob, al = 0.0f, ar = 0.0f, k, x;
     int i;
     s.a_lvl += (target - s.a_lvl) * (target > s.a_lvl ? 1.0f / (2.5f * PS_SR) : 1.0f / (1.5f * PS_SR));
@@ -1810,8 +2117,12 @@ static float atmos(const world_t *w, float n, float *l, float *r)
             s.a_m[i] += (tt[i] - s.a_m[i]) * 0.0005f;
     }
     for (i = 0; i < 3; i++) {          /* the chord: each note a little apart left and right, its modulator shared
-                                        * (lighter: its root alone, the others fading over ~20 ms, their phases on) */
-        float inc = cf.a_inc[i], idx = (0.15f + 1.2f * colour) * (0.75f + 0.25f * wob) * s.a_m[AM_IDX], mo,
+                                        * (lighter: its root alone, the others fading over ~20 ms, their phases on); a
+                                        * chord change glides in ~40 ms */
+        if (s.a_inc[i] < 1e-9f)
+            s.a_inc[i] = cf.a_inc[i];
+        s.a_inc[i] += (cf.a_inc[i] - s.a_inc[i]) * 0.0006f;
+        float inc = s.a_inc[i], idx = (0.15f + 1.2f * colour) * (0.75f + 0.25f * wob) * s.a_m[AM_IDX], mo,
               g = (s.a_vg[i] += ((i && shed ? 0.0f : 1.0f) - s.a_vg[i]) * 0.0012f);
         if (g > 0.0005f) {
             mo = fm_sin_turns(s.a_mph[i]) * idx * 0.159155f;
@@ -1891,8 +2202,13 @@ static void coefs(const world_t *w)    /* as a block begins: what changes slowly
                             fm_exp2f(4.5f * (s.bk == PS_BUILD_SINK && s.sec == SEC_BUILD ? 1.0f - bp : bp)) / PS_SR);
     cf.lp_f = 2.0f * fm_sinf(3.14159265f * 6000.0f * fm_exp2f(-4.3f * bp) / PS_SR);   /* SINK: 6 kHz down to ~300 Hz */
     cf.air_f = 2.0f * fm_sinf(3.14159265f * (1200.0f + 900.0f * fm_sin_turns(s.a_lfo) + 1500.0f * colour) / PS_SR);
-    for (i = 0; i < 3; i++)
-        cf.a_inc[i] = note_hz(m.root + s.lift + IV[m.dark > 0.3f][i]) / PS_SR;
+    if (w->pad_prog) {                 /* the progressive pad walks a progression (two bars a chord) */
+        const int8_t *ch = pad_chord(w, s.tick / TPBAR);
+        for (i = 0; i < 3; i++)
+            cf.a_inc[i] = note_hz(m.root + s.lift + 12 + ch[i]) / PS_SR;
+    } else
+        for (i = 0; i < 3; i++)
+            cf.a_inc[i] = note_hz(m.root + s.lift + IV[m.dark > 0.3f][i]) / PS_SR;
     cf.acid = acid_build() ? bp : 0.0f;
     {   /* the kick's DECAY: its body x0.4 .. x2.5; under 50 cut short after its drive too (its drive flattens the body:
          * the cut is heard), over 50 its end's fade held off (fuller to the bass) */
@@ -2034,6 +2350,10 @@ void ps_render(float *outl, float *outr, uint32_t n)
                 if (s.tick % TPBAR == 0u && want_world != world) {   /* a world changes as a bar begins */
                     world = want_world;
                     w = &W[world];
+                    if (w->kick_ty < ntypes(PART_KICK))   /* the world's own sound, until a kit turn */
+                        s.type[PART_KICK] = w->kick_ty;
+                    if (w->bass_ty < ntypes(PART_BASS))
+                        s.type[PART_BASS] = w->bass_ty;
                     tempo(w);
                 }
                 if (s.tick % TPBAR == 0u)          /* the kit, as a bar begins */
@@ -2049,6 +2369,8 @@ void ps_render(float *outl, float *outr, uint32_t n)
         {
             float s_kick = kick(dt), s_bass = bass(w, dt), c, l = 0.0f, r = 0.0f, el = 0.0f, er = 0.0f, send, xl, xr;
             float al = 0.0f, ar = 0.0f, ll = 0.0f, lr = 0.0f, n = noise(), *pg = s.part_g, ml, mr;
+            float duck_g = 1.0f - (float)w->duck * 0.01f * s.duck;   /* (the pad and the line: under the kick) */
+            s.duck *= 0.99981f;                     /* ~120 ms to fall by half */
             float dt_e = fm_minf(s.tick_len * (float)ECHO_TICKS[par[P_ECHO_TIME] & 3], (float)(ECHO_N - 2u)), ef;
             uint32_t d;
             int k;
@@ -2087,8 +2409,9 @@ void ps_render(float *outl, float *outr, uint32_t n)
             send = ev_render(ev_at++, &el, &er) * ev_g * send_g * pg[PART_EVENTS] + perc_g * (l + r) * perc_send;
             el *= pg[PART_EVENTS];
             er *= pg[PART_EVENTS];
-            {   /* the line: softer in a break, and more of it into the echo */
-                float lg = line_g * pg[PART_LINE] * (s.sec == SEC_BREAK ? 0.6f : 1.0f);
+            {   /* the line: softer in a break, more of it into the echo, and ducked under the kick */
+                float lg = line_g * pg[PART_LINE] * (s.sec == SEC_BREAK ? 0.6f : 1.0f) * duck_g *
+                           (w->prog ? 1.7f : 1.0f);   /* (the progressive hook is a lead) */
                 send += ln_render(w, dt, &ll, &lr) * lg * (s.sec == SEC_MAIN ? 0.5f : 1.2f) * line_send;
                 ll *= lg;
                 lr *= lg;
@@ -2100,10 +2423,13 @@ void ps_render(float *outl, float *outr, uint32_t n)
                 pk[PART_PERC] = fm_maxf(pk[PART_PERC], perc_g * fm_maxf(fm_fabsf(l), fm_fabsf(r)));
                 pk[PART_EVENTS] = fm_maxf(pk[PART_EVENTS], ev_g * fm_maxf(fm_fabsf(el), fm_fabsf(er)));
                 pk[PART_LINE] = fm_maxf(pk[PART_LINE], fm_maxf(fm_fabsf(ll), fm_fabsf(lr)));
-                send += perc_g * riser(n, &l, &r) * 0.5f + atmos(w, n, &al, &ar) * a;
-                al *= a;
-                ar *= a;
-                pk[PART_ATMOS] = fm_maxf(pk[PART_ATMOS], fm_maxf(fm_fabsf(al), fm_fabsf(ar)));
+                {   /* the atmos: the pad ducked under the kick too */
+                    float atm = atmos(w, n, &al, &ar) * a;
+                    send += perc_g * riser(n, &l, &r) * 0.5f + atm * duck_g;
+                    al *= a * duck_g;
+                    ar *= a * duck_g;
+                    pk[PART_ATMOS] = fm_maxf(pk[PART_ATMOS], fm_maxf(fm_fabsf(al), fm_fabsf(ar)));
+                }
             }
             if (s.echo_d < 1.0f)
                 s.echo_d = dt_e;

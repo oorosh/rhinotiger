@@ -122,11 +122,12 @@ static int au_key(int root, int up)      /* the next key from root: near ones, n
 /* the chapters of a set (or of an endless one's next hour): go_on 1, the first is the world, the key and the tempo given;
  * 2, it goes on from them into another. The first chapter's tempo is the base (au.base), and every other moves as far as
  * the first did to get there (an endless set's next hour too) */
+#define AU_WORLDS 8               /* AUTO PLAY's pool: the dark worlds; the progressive four are played by hand */
 static void au_plan(int go_on, int world, int root, float bpm)
 {
     static const uint8_t MIN[AU_NLEN] = {30, 60, 90, 60};
     float len = (float)MIN[au.len], sum = 0.0f, w[AU_NCH], bot, top, d0, d1, d2, drift, t = 0.0f, s = 0.0f;
-    uint32_t curve, i, k, used[PS_NWORLD] = {0};
+    uint32_t curve, i, k, used[PS_NWORLD] = {0};   /* (a set may start on a progressive world; candidates stay 0..7) */
     int prev = go_on ? world : -1, prev2 = -1;
     au.rng = (0x9E3779B9u * (au.nset + 1u)) ^ (0x85EBCA6Bu * (au.len + 1u)) ^ (0xC2B2AE35u * (au.cycle + 1u));
     for (i = 0; i < 8u; i++)
@@ -163,7 +164,7 @@ static void au_plan(int go_on, int world, int root, float bpm)
             c->root = (uint8_t)root;
         } else {
             float mid = i || go_on ? 0.5f * (bpm + want) : want;
-            for (k = 0; k < PS_NWORLD; k++) {   /* a world near its tempo, not the last two's, the less used first */
+            for (k = 0; k < AU_WORLDS; k++) {   /* a world near its tempo, not the last two's, the less used first */
                 float d = mid - (float)ps_world_bpm((int)k), q = (d < 0.0f ? -d : d) + 7.0f * (float)used[k] + au_rndf(0.0f, 10.0f) +
                           ((int)k == prev ? 200.0f : (int)k == prev2 ? 8.0f : 0.0f);
                 if (d > 14.0f || d < -14.0f)

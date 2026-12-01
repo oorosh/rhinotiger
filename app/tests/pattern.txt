@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 hacha
+# The PATTERN page (EDIT, twice): the white keys the sixteen steps, the black keys the lanes, OCT the bar, ALGORITHM
+# locks the lane, REC held clears it, K1 the step's note. The pattern plays the render live: a locked lane is silent
+# when cleared and sounds when a step is on. Patterns are per world and are kept by SAVE on GLOBAL. SEA OF NIGHT, 140.
+wait 2400   # the logo (face, characters, all): silent, the play begins as it goes
+turn PRESET 6
+wait 5000
+tap EDIT
+wait 30
+expect page 12
+tap EDIT
+wait 30
+expect page 13
+expect pat_lane 0
+expect pat_bar 0
+expect pat_locked 0
+# lock the bass: it seeds K-B-B-B and plays
+turn ALGO 1
+wait 2000
+expect pat_locked 1
+expect meter1 >0
+# clear it: the bass goes; a step in each bar brings it back
+press REC
+wait 700
+release REC
+wait 200
+tapkey w1
+expect pat_on1 1
+tap OCT+
+wait 30
+expect pat_bar 1
+tapkey w1
+expect pat_on1 1
+tap OCT-
+wait 30
+expect pat_bar 0
+expect pat_on1 1
+# its note, +3 semitones (the step touched is still 1)
+turn K1 3
+wait 30
+expect pat_note1 3
+expect lane_bass 1
+# the black keys choose the lane; HAT is the second
+tapkey b1
+wait 30
+expect pat_lane 1
+expect pat_locked 0
+# back to the bass, the lane the lock is on
+tapkey b0
+wait 30
+expect pat_lane 0
+expect pat_locked 1
+# a pattern is the world's: 9 has none, 8 has this one
+turn PRESET 1
+wait 100
+expect world 9
+expect pat_locked 0
+turn PRESET -1
+wait 100
+expect world 8
+expect pat_locked 1
+# SAVE keeps it; a reboot brings it back
+tap GLO
+wait 30
+expect page 15
+tap SAVE
+wait 200
+expect dirty 0
+reboot
+wait 2400
+tap EDIT
+wait 30
+tap EDIT
+wait 30
+expect page 13
+expect pat_lane 0
+expect pat_bar 0
+expect pat_locked 1
+expect pat_on1 1
+expect pat_note1 3
