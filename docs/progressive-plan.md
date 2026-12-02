@@ -16,6 +16,10 @@ groove-box feature · first milestone is one progressive world end to end.
   a gated STAB chord (or PAD with no sway and no detune beating), so they no longer inherit ACID/HISS/MIST from the
   dark worlds. SEA/GLASS/SLOW use STAB; DEEP keeps the static PAD.
 - v3: a 16th shaker and no closed hats in the progressive worlds; a low-pass pluck on the bass; a rounder PROG kick.
+- v4, reference-driven: measured against an Ektoplazm CC progressive track, the Function Loops *Progressive Psytrance
+  Movement* demo and a Splice/Zenhiser progressive demo. The pad moved above the low-mid and was high-passed; the bass
+  gained a second harmonic so it sits in 60-120 Hz; the shaker/ride were softened; events dropped. The mix now sits in
+  the packs' band range (sub 38%, bass 31%, lowmid 13%, mid 9%, high 4%, air 3%).
 - `app/tests/pattern.txt`, `progressive.txt`, `progressive-pack.txt`; the full host suite passes.
 - Docs: both manuals, README, `firmware.json`, `fmhub.json` and `fm1.toml`.
 - Deliberate: AUTO PLAY still draws its sets from the first eight worlds (the progressive four are played by hand;
